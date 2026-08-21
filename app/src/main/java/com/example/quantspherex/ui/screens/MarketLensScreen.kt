@@ -2,13 +2,12 @@ package com.example.quantspherex.ui.screens
 
 import android.Manifest
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.*
-import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -25,16 +24,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -42,7 +36,6 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.quantspherex.ui.components.QuantSphereBottomBar
 import com.example.quantspherex.ui.navigation.BottomNavigation
 import com.example.quantspherex.ui.navigation.Screen
 import com.example.quantspherex.ui.theme.*
@@ -50,7 +43,6 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import java.io.File
-import java.util.concurrent.Executor
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -63,8 +55,11 @@ fun MarketLensScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val permissionState = rememberPermissionState(permission = Manifest.permission.CAMERA)
     
-    // Store imageCapture in a state so we can trigger it from bottom controls
-    var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
+    val cameraController = remember {
+        LifecycleCameraController(context).apply {
+            setEnabledUseCases(LifecycleCameraController.IMAGE_CAPTURE)
+        }
+    }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -76,11 +71,14 @@ fun MarketLensScreen(
     }
 
     LaunchedEffect(Unit) {
-        permissionState.launchPermissionRequest()
+        if (!permissionState.status.isGranted) {
+            permissionState.launchPermissionRequest()
+        }
     }
 
-    LaunchedEffect(uiState.detectedText) {
-        if (uiState.detectedText != null) {
+    // Pass data to destination via Singleton Repository (The bridge is handled in ViewModel)
+    LaunchedEffect(uiState.extractedText) {
+        if (uiState.extractedText.isNotBlank()) {
             navController.navigate(Screen.AIAnalysis.route)
             viewModel.clearState()
         }
@@ -98,7 +96,7 @@ fun MarketLensScreen(
             .background(Color.Black)
         ) {
             if (permissionState.status.isGranted) {
-                CameraContent(onImageCaptureReady = { imageCapture = it })
+                CameraPreview(cameraController)
                 ScanningFrameOverlay()
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -106,30 +104,25 @@ fun MarketLensScreen(
                 }
             }
 
-            // Top Overlay Bar
             TopLensBar(
                 onBack = { navController.popBackStack() },
-                onFlash = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                onFlash = { 
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val isTorchOn = cameraController.torchState.value == TorchState.ON
+                    cameraController.enableTorch(!isTorchOn)
+                },
                 onGallery = { galleryLauncher.launch("image/*") }
             )
 
-            // Scanning Animation Overlay (Full Screen dimming + Line)
-            if (uiState.isProcessing) {
+            if (uiState.isLoading) {
                 ProcessingOverlay()
             }
 
-            // Bottom Capture Controls
             BottomLensControls(
                 onCapture = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    imageCapture?.let { capture ->
-                        takePhoto(
-                            context = context,
-                            imageCapture = capture,
-                            onPhotoCaptured = { uri ->
-                                viewModel.processImage(uri, context)
-                            }
-                        )
+                    captureImage(context, cameraController) { uri ->
+                        viewModel.processImage(uri, context)
                     }
                 },
                 onGallery = { galleryLauncher.launch("image/*") }
@@ -138,26 +131,40 @@ fun MarketLensScreen(
     }
 }
 
-private fun takePhoto(
+private fun captureImage(
     context: Context,
-    imageCapture: ImageCapture,
-    onPhotoCaptured: (Uri) -> Unit
+    cameraController: LifecycleCameraController,
+    onCaptured: (Uri) -> Unit
 ) {
     val photoFile = File.createTempFile("market_lens_", ".jpg", context.cacheDir)
     val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
 
-    imageCapture.takePicture(
+    cameraController.takePicture(
         outputOptions,
         ContextCompat.getMainExecutor(context),
         object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                onPhotoCaptured(Uri.fromFile(photoFile))
+                onCaptured(Uri.fromFile(photoFile))
             }
 
             override fun onError(exception: ImageCaptureException) {
-                Log.e("MarketLens", "Photo capture failed: ${exception.message}", exception)
+                Log.e("MarketLens", "Capture failed", exception)
             }
         }
+    )
+}
+
+@Composable
+fun CameraPreview(controller: LifecycleCameraController) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    AndroidView(
+        factory = { ctx ->
+            PreviewView(ctx).apply {
+                this.controller = controller
+                controller.bindToLifecycle(lifecycleOwner)
+            }
+        },
+        modifier = Modifier.fillMaxSize()
     )
 }
 
@@ -213,7 +220,6 @@ fun TopLensBar(onBack: () -> Unit, onFlash: () -> Unit, onGallery: () -> Unit) {
 @Composable
 fun ScanningFrameOverlay() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        // Scanning Line Animation
         val infiniteTransition = rememberInfiniteTransition(label = "scanning")
         val lineOffset by infiniteTransition.animateFloat(
             initialValue = 0f,
@@ -231,7 +237,6 @@ fun ScanningFrameOverlay() {
                     .size(width = 280.dp, height = 200.dp)
                     .border(2.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(24.dp))
             ) {
-                // Neon blue scan line
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val yOffset = maxHeight * lineOffset
                     Box(
@@ -283,7 +288,6 @@ fun BottomLensControls(onCapture: () -> Unit, onGallery: () -> Unit) {
                 Icon(Icons.Default.PhotoLibrary, contentDescription = "Gallery", tint = Color.White)
             }
 
-            // Main Capture Button
             Box(
                 modifier = Modifier
                     .size(80.dp)
@@ -311,47 +315,6 @@ fun BottomLensControls(onCapture: () -> Unit, onGallery: () -> Unit) {
             }
         }
     }
-}
-
-@Composable
-fun CameraContent(onImageCaptureReady: (ImageCapture) -> Unit) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
-
-    AndroidView(
-        factory = { ctx ->
-            val previewView = PreviewView(ctx)
-            val executor = ContextCompat.getMainExecutor(ctx)
-            cameraProviderFuture.addListener({
-                val cameraProvider = cameraProviderFuture.get()
-                
-                val preview = Preview.Builder().build().also {
-                    it.setSurfaceProvider(previewView.surfaceProvider)
-                }
-
-                val imageCapture = ImageCapture.Builder()
-                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    .build()
-                
-                onImageCaptureReady(imageCapture)
-
-                try {
-                    cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(
-                        lifecycleOwner,
-                        CameraSelector.DEFAULT_BACK_CAMERA,
-                        preview,
-                        imageCapture
-                    )
-                } catch (e: Exception) {
-                    Log.e("MarketLens", "Camera binding failed", e)
-                }
-            }, executor)
-            previewView
-        },
-        modifier = Modifier.fillMaxSize()
-    )
 }
 
 @Composable
