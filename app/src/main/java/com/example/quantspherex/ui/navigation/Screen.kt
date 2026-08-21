@@ -1,0 +1,11 @@
+package com.example.quantspherex.ui.navigation
+
+sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
+    object Home : Screen("home")
+    object MarketLens : Screen("market_lens")
+    object AIAnalysis : Screen("ai_analysis")
+    object MarketMemory : Screen("market_memory")
+    object DigitalTwin : Screen("digital_twin")
+    object Profile : Screen("profile")
+}
