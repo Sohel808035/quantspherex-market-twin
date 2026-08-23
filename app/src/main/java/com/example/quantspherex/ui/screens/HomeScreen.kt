@@ -3,13 +3,16 @@ package com.example.quantspherex.ui.screens
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -17,14 +20,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.example.quantspherex.ui.components.GlassCard
 import com.example.quantspherex.ui.components.ShimmerItem
 import com.example.quantspherex.ui.navigation.BottomNavigation
 import com.example.quantspherex.ui.navigation.Screen
@@ -35,41 +40,59 @@ import com.patrykandpatrick.vico.core.entry.entryModelOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val haptic = LocalHapticFeedback.current
-    var isLoaded by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(800) // Simulating network load
-        isLoaded = true
-    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .background(Primary, RoundedCornerShape(8.dp))
+                    Column {
+                        Text(
+                            "Hello, Investor",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextGray,
+                            fontWeight = FontWeight.Medium
                         )
-                        Spacer(Modifier.width(12.dp))
                         Text(
                             "QuantSphereX",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
+                            color = Color.White,
+                            letterSpacing = (-0.5).sp
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { 
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        navController.navigate(Screen.Profile.route) 
-                    }) {
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Profile", tint = Color.White)
+                    Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.padding(end = 8.dp)) {
+                        IconButton(
+                            onClick = { 
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                navController.navigate(Screen.Profile.route) 
+                            },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Surface)
+                        ) {
+                            Icon(
+                                Icons.Default.Person, 
+                                contentDescription = "Profile", 
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .background(Primary, CircleShape)
+                                .border(2.dp, Background, CircleShape)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Background)
@@ -85,74 +108,45 @@ fun HomeScreen(navController: NavController) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Spacer(Modifier.height(8.dp))
-                AnimatedVisibility(
-                    visible = isLoaded,
-                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top)
-                ) {
-                    MarketMarquee()
-                }
-                if (!isLoaded) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ShimmerItem(Modifier.weight(1f).height(48.dp).clip(MaterialTheme.shapes.small))
-                        ShimmerItem(Modifier.weight(1f).height(48.dp).clip(MaterialTheme.shapes.small))
-                    }
-                }
+                FlagshipHeroCard(uiState)
             }
 
             item {
-                AnimatedContent(
-                    targetState = isLoaded,
-                    transitionSpec = {
-                        fadeIn(tween(QuantSphereMotion.MediumDuration)) togetherWith
-                        fadeOut(tween(QuantSphereMotion.ShortDuration))
-                    },
-                    label = "chartContent"
-                ) { loaded ->
-                    if (loaded) {
-                        FeaturedNiftyCard()
-                    } else {
-                        GlassCard(Modifier.fillMaxWidth()) {
-                            Column {
-                                ShimmerItem(Modifier.width(100.dp).height(24.dp).clip(CircleShape))
-                                Spacer(Modifier.height(16.dp))
-                                ShimmerItem(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(8.dp)))
-                            }
-                        }
-                    }
-                }
+                MarketOverviewRow(uiState)
             }
 
             item {
-                SectionTitle("AI Intelligence Watchlist")
+                MarketLensQuickAction(
+                    onClick = { 
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        navController.navigate(Screen.MarketLens.route) 
+                    }
+                )
             }
 
-            if (isLoaded) {
-                itemsIndexed(dummyWatchlist.take(3)) { index, item ->
-                    var itemVisible by remember { mutableStateOf(false) }
-                    LaunchedEffect(Unit) {
-                        kotlinx.coroutines.delay(100L * index)
-                        itemVisible = true
-                    }
-                    AnimatedVisibility(
-                        visible = itemVisible,
-                        enter = fadeIn(tween(QuantSphereMotion.MediumDuration)) + 
-                                slideInVertically(
-                                    initialOffsetY = { 50 }, 
-                                    animationSpec = QuantSphereMotion.premiumSpring()
-                                )
-                    ) {
-                        BloombergWatchlistItem(item)
-                    }
+            item {
+                Text(
+                    "AI Intelligence Watchlist",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            if (!uiState.loading || uiState.watchlist.isNotEmpty()) {
+                items(uiState.watchlist) { item ->
+                    WatchlistItem(item)
                 }
             } else {
                 items(3) {
-                    ShimmerItem(Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(24.dp)))
-                    Spacer(Modifier.height(12.dp))
+                    ShimmerItem(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(16.dp)))
                 }
             }
 
@@ -164,32 +158,242 @@ fun HomeScreen(navController: NavController) {
 }
 
 @Composable
-fun MarketMarquee() {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
+fun FlagshipHeroCard(uiState: HomeUiState) {
+    val chartEntryModel = remember(uiState.niftyChartData) {
+        if (uiState.niftyChartData.isNotEmpty()) {
+            entryModelOf(*uiState.niftyChartData.toTypedArray())
+        } else {
+            entryModelOf(24100, 24250, 24180, 24400, 24350, 24567)
+        }
+    }
+    
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(260.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Surface, Color(0xFF0F172A))
+                )
+            )
+            .border(1.dp, Outline, RoundedCornerShape(18.dp))
+            .padding(20.dp)
     ) {
-        MarqueeItem("SENSEX", "74,248.22", "+0.45%", true, Modifier.weight(1f))
-        MarqueeItem("USD/INR", "83.42", "-0.12%", false, Modifier.weight(1f))
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = Success.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(modifier = Modifier.size(6.dp).background(Success, CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "LIVE MARKET",
+                            fontSize = 10.sp,
+                            color = Success,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                }
+                if (uiState.loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Primary)
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Column {
+                Text("NIFTY 50", style = MaterialTheme.typography.labelLarge, color = TextGray, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(
+                        uiState.niftyPrice, 
+                        fontSize = 38.sp, 
+                        fontWeight = FontWeight.Black, 
+                        color = Color.White,
+                        letterSpacing = (-1).sp
+                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        val tint = if (uiState.niftyIsPositive) Success else Danger
+                        val icon = if (uiState.niftyIsPositive) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = uiState.niftyChange,
+                                color = tint,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Chart(
+                chart = lineChart(),
+                model = chartEntryModel,
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            )
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                MetricItem("VOL", "12.4M")
+                MetricItem("P/E", "22.4")
+                MetricItem("SENTIMENT", "BULLISH", Success)
+            }
+        }
     }
 }
 
 @Composable
-fun MarqueeItem(label: String, value: String, change: String, isPositive: Boolean, modifier: Modifier = Modifier) {
+fun MarketOverviewRow(uiState: HomeUiState) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        CompactOverviewCard("SENSEX", uiState.sensexPrice, uiState.sensexChange, uiState.sensexIsPositive, Modifier.weight(1f))
+        CompactOverviewCard("USD/INR", uiState.usdInr, uiState.usdChange, uiState.usdIsPositive, Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun CompactOverviewCard(label: String, value: String, change: String, isPositive: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .background(Surface, MaterialTheme.shapes.small)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(Surface, RoundedCornerShape(16.dp))
+            .border(1.dp, Outline, RoundedCornerShape(16.dp))
+            .padding(16.dp)
     ) {
         Column {
-            Text(text = label, color = Color.Gray, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black)
-                Spacer(modifier = Modifier.width(6.dp))
+            Text(text = label, color = TextGray, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(text = value, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
+            Text(
+                text = change.take(8),
+                color = if (isPositive) Success else Danger,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+fun MarketLensQuickAction(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Surface)
+            .border(1.dp, Outline, RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .background(Primary.copy(alpha = 0.12f), CircleShape)
+                    .border(1.dp, Primary.copy(alpha = 0.2f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Primary, modifier = Modifier.size(26.dp))
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Scan Financial News", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("Camera → OCR → Digital Twin", color = TextGray, fontSize = 12.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextGray, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+fun WatchlistItem(item: WatchlistData) {
+    val mockConfidence = remember(item.symbol) { (88..98).random() }
+    val mockRecommendation = if (item.isPositive) "BUY" else "HOLD"
+    val mockSparkline = remember(item.symbol) { entryModelOf(1.2f, 1.4f, 1.1f, 1.5f, 1.3f, 1.6f) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Surface, RoundedCornerShape(16.dp))
+            .border(1.dp, Outline, RoundedCornerShape(16.dp))
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(Primary.copy(alpha = 0.1f), CircleShape)
+                    .border(1.dp, Primary.copy(alpha = 0.15f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = change,
-                    color = if (isPositive) Success else Color.Red,
-                    fontSize = 10.sp,
+                    text = item.symbol.take(1),
+                    color = Primary,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp
+                )
+            }
+            
+            Spacer(Modifier.width(12.dp))
+            
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = item.symbol, fontWeight = FontWeight.Black, color = Color.White, fontSize = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("AI: $mockConfidence%", fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(8.dp))
+                    Surface(
+                        color = (if (mockRecommendation == "BUY") Success else Color(0xFFFACC15)).copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(4.dp)
+                    ) {
+                        Text(
+                            text = mockRecommendation,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            fontSize = 9.sp,
+                            color = if (mockRecommendation == "BUY") Success else Color(0xFFFACC15),
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                }
+            }
+
+            Chart(
+                chart = lineChart(),
+                model = mockSparkline,
+                modifier = Modifier.width(54.dp).height(28.dp)
+            )
+            
+            Spacer(Modifier.width(12.dp))
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(text = item.price, fontWeight = FontWeight.Black, color = Color.White, fontSize = 16.sp)
+                Text(
+                    text = item.change, 
+                    color = if (item.isPositive) Success else Danger, 
+                    fontSize = 12.sp, 
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -198,93 +402,9 @@ fun MarqueeItem(label: String, value: String, change: String, isPositive: Boolea
 }
 
 @Composable
-fun FeaturedNiftyCard() {
-    val chartEntryModel = entryModelOf(24100, 24250, 24180, 24400, 24350, 24567)
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(text = "NIFTY 50", style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Black)
-                    Text(text = "LIVE • MARKET OPEN", fontSize = 11.sp, color = Success, fontWeight = FontWeight.Bold)
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "24,567.80", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.AutoMirrored.Filled.TrendingUp, null, tint = Success, modifier = Modifier.size(16.dp))
-                        Text(text = " +1.24%", color = Success, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Chart(
-                chart = lineChart(),
-                model = chartEntryModel,
-                modifier = Modifier.fillMaxWidth().height(120.dp)
-            )
-            
-            Spacer(modifier = Modifier.height(20.dp))
-            
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                MarketIndicator("VOL", "12.4M")
-                MarketIndicator("P/E", "22.4")
-                MarketIndicator("SENTIMENT", "BULLISH", Success)
-            }
-        }
-    }
-}
-
-@Composable
-fun MarketIndicator(label: String, value: String, color: Color = Color.White) {
+fun MetricItem(label: String, value: String, color: Color = Color.White) {
     Column {
-        Text(text = label, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+        Text(text = label, fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(text = value, fontSize = 14.sp, color = color, fontWeight = FontWeight.Black)
     }
 }
-
-@Composable
-fun SectionTitle(title: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-        TextButton(onClick = {}) {
-            Text(text = "SEE ALL", color = Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
-fun BloombergWatchlistItem(item: WatchlistData) {
-    GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(modifier = Modifier.width(4.dp).height(40.dp).background(if (item.isPositive) Success else Color.Red, CircleShape))
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = item.symbol, fontWeight = FontWeight.Black, color = Color.White, fontSize = 16.sp)
-                Text(text = item.name, fontSize = 11.sp, color = Color.Gray)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(text = item.price, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                Text(text = item.change, color = if (item.isPositive) Success else Color.Red, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-data class WatchlistData(val symbol: String, val name: String, val price: String, val change: String, val isPositive: Boolean)
-
-val dummyWatchlist = listOf(
-    WatchlistData("RELIANCE", "RELIANCE INDUSTRIES LTD", "₹2,980.50", "+0.85%", true),
-    WatchlistData("TCS", "TATA CONSULTANCY SERVICES", "₹4,210.20", "-1.20%", false),
-    WatchlistData("HDFC BANK", "HDFC BANK LIMITED", "₹1,650.00", "+2.15%", true)
-)

@@ -1,9 +1,9 @@
 package com.example.quantspherex.ui.navigation
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
@@ -23,7 +23,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.quantspherex.ui.theme.Background
 import com.example.quantspherex.ui.theme.Primary
-import com.example.quantspherex.ui.theme.QuantSphereMotion
+import com.example.quantspherex.ui.theme.TextGray
 
 @Composable
 fun BottomNavigation(navController: NavController) {
@@ -43,14 +43,14 @@ fun BottomNavigation(navController: NavController) {
     NavigationBar(
         containerColor = Background,
         tonalElevation = 0.dp,
-        modifier = Modifier.height(84.dp)
+        modifier = Modifier.height(72.dp) // Refined height
     ) {
         items.forEach { item ->
             val isSelected = currentRoute == item.route
             
             val scale by animateFloatAsState(
-                targetValue = if (isSelected) 1.2f else 1f,
-                animationSpec = QuantSphereMotion.bouncySpring(),
+                targetValue = if (isSelected) 1.1f else 1f,
+                animationSpec = spring(stiffness = 1500f, dampingRatio = 0.6f),
                 label = "scale"
             )
 
@@ -72,21 +72,19 @@ fun BottomNavigation(navController: NavController) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = item.label,
-                        modifier = Modifier.scale(scale)
+                        modifier = Modifier.scale(scale),
+                        tint = if (isSelected) Primary else TextGray
                     )
                 },
                 label = {
                     Text(
                         text = item.label,
                         fontSize = 10.sp,
-                        fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold
+                        fontWeight = if (isSelected) FontWeight.Black else FontWeight.Medium,
+                        color = if (isSelected) Primary else TextGray
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Primary,
-                    selectedTextColor = Primary,
-                    unselectedIconColor = Color.Gray,
-                    unselectedTextColor = Color.Gray,
                     indicatorColor = Color.Transparent
                 )
             )

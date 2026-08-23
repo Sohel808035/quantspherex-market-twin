@@ -1,9 +1,11 @@
 package com.example.quantspherex.ui.screens
 
+import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -20,7 +22,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -30,13 +31,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.quantspherex.ui.components.GlassCard
+import com.example.quantspherex.ui.components.ShimmerItem
 import com.example.quantspherex.ui.navigation.Screen
 import com.example.quantspherex.ui.theme.*
 
@@ -48,24 +49,16 @@ fun AIAnalysisScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
-    var contentVisible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(uiState.isLoading) {
-        if (!uiState.isLoading) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            contentVisible = true
-        }
-    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { 
                     Text(
-                        "QUANT INTELLIGENCE", 
+                        "QUANT ANALYSIS", 
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.sp
+                        color = Color.White
                     ) 
                 },
                 navigationIcon = {
@@ -79,9 +72,9 @@ fun AIAnalysisScreen(
                         viewModel.saveToWatchlist() 
                     }) {
                         Icon(
-                            imageVector = if (uiState.isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                            imageVector = Icons.Default.BookmarkBorder,
                             contentDescription = "Save",
-                            tint = if (uiState.isSaved) Primary else Color.White
+                            tint = TextGray
                         )
                     }
                 },
@@ -90,87 +83,15 @@ fun AIAnalysisScreen(
         },
         containerColor = Background
     ) { padding ->
-        Crossfade(
-            targetState = uiState.isLoading, 
-            label = "loadingCrossfade",
-            animationSpec = tween(QuantSphereMotion.MediumDuration)
-        ) { loading ->
-            if (loading) {
-                ProcessingState()
-            } else if (uiState.extractedText.isBlank()) {
-                ErrorState("Extraction Failed", onBack = { navController.popBackStack() })
-            } else {
-                AnalysisContent(
-                    padding = padding,
-                    uiState = uiState,
-                    visible = contentVisible,
-                    onViewTwin = { 
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        navController.navigate(Screen.DigitalTwin.route) 
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ProcessingState() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(64.dp),
-                color = Primary,
-                strokeWidth = 4.dp
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            val infiniteTransition = rememberInfiniteTransition(label = "loading")
-            val alpha by infiniteTransition.animateFloat(
-                initialValue = 0.4f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
-                label = "alpha"
-            )
-            
-            Text(
-                text = "NEURAL ANALYSIS IN PROGRESS...",
-                color = Color.White,
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 2.sp,
-                modifier = Modifier.alpha(alpha)
-            )
-        }
-    }
-}
-
-@Composable
-fun ErrorState(message: String, onBack: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = Danger, modifier = Modifier.size(64.dp))
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "ANALYSIS FAILED",
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                fontWeight = FontWeight.Black
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = message,
-                color = Color.Gray,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = onBack,
-                colors = ButtonDefaults.buttonColors(containerColor = Surface),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("RE-SCAN", color = Color.White)
-            }
+        if (uiState.isLoading) {
+            AnalysisShimmer(padding)
+        } else if (uiState.error != null) {
+            ErrorState(uiState.error!!, onBack = { navController.popBackStack() })
+        } else if (uiState.company == "Unknown Company" && uiState.symbol == "--") {
+            ErrorState("No intelligence data available", onBack = { navController.popBackStack() })
+        } else {
+            Log.d("QuantSphereX", "UI_STATE_READY | ${uiState.company}")
+            AnalysisContent(padding, uiState, navController)
         }
     }
 }
@@ -178,214 +99,242 @@ fun ErrorState(message: String, onBack: () -> Unit) {
 @Composable
 fun AnalysisContent(
     padding: PaddingValues,
-    uiState: AIAnalysisUiState,
-    visible: Boolean,
-    onViewTwin: () -> Unit
+    state: AIAnalysisUiState,
+    navController: NavController
 ) {
+    val haptic = LocalHapticFeedback.current
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .padding(horizontal = 20.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(32.dp)
+            .padding(horizontal = 16.dp)
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // 1. SCANNED TEXT SECTION
-        SectionHeader("SCANNED TEXT", Primary)
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { 20 }, animationSpec = QuantSphereMotion.premiumSpring())
-        ) {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = uiState.extractedText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.9f),
-                    lineHeight = 22.sp,
-                    maxLines = 12
-                )
-            }
-        }
-
-        if (uiState.analysisResult != null) {
-            val data = uiState.analysisResult
-
-            // 2. DETECTED COMPANIES SECTION
-            SectionHeader("DETECTED COMPANIES", Color.Gray)
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn(tween(delayMillis = 100)) + slideInVertically(initialOffsetY = { 20 })
-            ) {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 8.dp)
+        // Company Hero
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(data.companies) { company ->
-                        SuggestionChip(
-                            onClick = {},
-                            label = { Text(company, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp) },
-                            colors = SuggestionChipDefaults.suggestionChipColors(
-                                containerColor = Primary.copy(alpha = 0.1f),
-                                labelColor = Primary
-                            ),
-                            border = null,
-                            shape = RoundedCornerShape(12.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            state.company, 
+                            fontSize = 22.sp, 
+                            fontWeight = FontWeight.Black, 
+                            color = Color.White
+                        )
+                        Text(state.sector, fontSize = 12.sp, color = TextGray)
+                    }
+                    Badge(
+                        containerColor = if (state.sentiment.contains("Bullish", true)) Success.copy(0.1f) else Danger.copy(0.1f),
+                        contentColor = if (state.sentiment.contains("Bullish", true)) Success else Danger,
+                        modifier = Modifier.padding(4.dp)
+                    ) {
+                        Text(
+                            state.verdict,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            fontWeight = FontWeight.Black,
+                            fontSize = 12.sp
                         )
                     }
                 }
-            }
-
-            // 3 & 4. AI CONFIDENCE & MARKET IMPACT
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                // 3. AI CONFIDENCE SCORE
-                Column(modifier = Modifier.weight(1f)) {
-                    SectionHeader("AI CONFIDENCE", Success, fontSize = 10.sp)
-                    Spacer(Modifier.height(12.dp))
-                    ConfidenceGaugeCard(score = data.confidenceScore, visible = visible)
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = "₹${state.currentPrice}",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = state.priceChange,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (state.priceChange.contains("+")) Success else Danger,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
                 }
+            }
+        }
 
-                // 4. MARKET IMPACT
-                Column(modifier = Modifier.weight(1f)) {
-                    SectionHeader("MARKET IMPACT", if(data.isBullish) Success else Danger, fontSize = 10.sp)
+        // Metrics Row
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassCard(modifier = Modifier.weight(1f)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("CONFIDENCE", fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
-                    MarketImpactCard(sentiment = data.sentiment, isBullish = data.isBullish, visible = visible)
+                    HealthCircularGauge(if (state.confidence <= 1f) state.confidence else state.confidence / 100f)
                 }
             }
+            
+            GlassCard(modifier = Modifier.weight(1f)) {
+                Column {
+                    Text("RISK & MOVE", fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Text(state.risk.uppercase(), fontWeight = FontWeight.Black, color = Color.White, fontSize = 16.sp)
+                    Text(state.expectedMove, fontSize = 11.sp, color = TextGray)
+                    Spacer(Modifier.height(8.dp))
+                    Text(state.sentiment, color = if(state.sentiment.contains("Bullish", true)) Success else Danger, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+            }
+        }
 
-            // EXPLAINABLE INSIGHTS
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SectionHeader("NEURAL INSIGHTS", Color.Gray)
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = fadeIn(tween(1000, delayMillis = 400)) + expandVertically(animationSpec = QuantSphereMotion.premiumSpring())
-                ) {
-                    GlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            data.insights.forEach { insight ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Adjust, contentDescription = null, tint = Primary, modifier = Modifier.size(12.dp))
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        text = insight,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = 0.7f)
-                                    )
-                                }
-                            }
-                        }
+        // Detected Companies
+        if (state.detectedCompanies.isNotEmpty()) {
+            SectionHeader("DETECTED ENTITIES", TextGray)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.detectedCompanies.forEach { symbol ->
+                    SuggestionChip(
+                        onClick = {},
+                        label = { Text(symbol, fontWeight = FontWeight.Bold) },
+                        colors = SuggestionChipDefaults.suggestionChipColors(containerColor = Primary.copy(0.1f), labelColor = Primary),
+                        border = null
+                    )
+                }
+            }
+        }
+
+        // AI Reasoning
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column {
+                Text("QUANT REASONING", fontSize = 11.sp, color = Primary, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Spacer(Modifier.height(12.dp))
+                state.reasoning.forEach { reason ->
+                    Row(modifier = Modifier.padding(bottom = 8.dp)) {
+                        Icon(Icons.Default.Adjust, null, tint = Success, modifier = Modifier.size(14.dp).padding(top = 2.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(reason, color = Color.White.copy(0.8f), fontSize = 13.sp, lineHeight = 18.sp)
                     }
                 }
             }
+        }
 
-            // 5. OPEN DIGITAL TWIN BUTTON
-            Button(
-                onClick = onViewTwin,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(68.dp)
-                    .padding(bottom = 8.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Primary),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("OPEN DIGITAL TWIN", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    Spacer(Modifier.width(16.dp))
-                    Icon(Icons.Default.AutoGraph, contentDescription = null)
+        // Historical Events
+        if (state.similarEvents.isNotEmpty()) {
+            SectionHeader("CORRELATED EVENTS", TextGray)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.similarEvents.forEach { event ->
+                    val isGain = event.gain.isNotEmpty() && event.gain != "0.0%"
+                    HistoricalEventItem(
+                        title = "${event.title} (${event.year})",
+                        change = if (isGain) event.gain else "-${event.loss}",
+                        isPositive = isGain
+                    )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        // Twin CTA
+        Button(
+            onClick = { 
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                navController.navigate(Screen.DigitalTwin.route) 
+            },
+            modifier = Modifier.fillMaxWidth().height(60.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Primary),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("EXPLORE DIGITAL TWIN", fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+        }
+
+        // Scanned Data
+        SectionHeader("SOURCE DATA", TextGray)
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Text(state.extractedText, color = TextGray, fontSize = 11.sp, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        
+        Spacer(Modifier.height(32.dp))
     }
 }
 
 @Composable
-fun SectionHeader(title: String, color: Color, fontSize: androidx.compose.ui.unit.TextUnit = 12.sp) {
+fun AnalysisShimmer(padding: PaddingValues) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        ShimmerItem(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(14.dp)))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ShimmerItem(Modifier.weight(1f).height(100.dp).clip(RoundedCornerShape(14.dp)))
+            ShimmerItem(Modifier.weight(1f).height(100.dp).clip(RoundedCornerShape(14.dp)))
+        }
+        ShimmerItem(Modifier.width(150.dp).height(24.dp).clip(CircleShape))
+        ShimmerItem(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp)))
+        ShimmerItem(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(12.dp)))
+    }
+}
+
+@Composable
+fun HealthCircularGauge(score: Float) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(70.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawArc(
+                color = Outline,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = Stroke(width = 4.dp.toPx())
+            )
+            drawArc(
+                color = Success,
+                startAngle = -90f,
+                sweepAngle = 360f * score,
+                useCenter = false,
+                style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
+        Text("${(score * 100).toInt()}", fontWeight = FontWeight.Black, color = Color.White, fontSize = 18.sp)
+    }
+}
+
+@Composable
+fun HistoricalEventItem(title: String, change: String, isPositive: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Surface, RoundedCornerShape(12.dp))
+            .border(1.dp, Outline, RoundedCornerShape(12.dp))
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(8.dp).background(if (isPositive) Success else Danger, CircleShape))
+            Spacer(Modifier.width(12.dp))
+            Text(title, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(change, color = if (isPositive) Success else Danger, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(title: String, color: Color) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelMedium,
         color = color,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 2.sp,
-        fontSize = fontSize
+        letterSpacing = 2.sp
     )
 }
 
 @Composable
-fun ConfidenceGaugeCard(score: Float, visible: Boolean) {
-    val animatedScore = animateFloatAsState(
-        targetValue = if (visible) score else 0f,
-        animationSpec = tween(2000, easing = QuantSphereMotion.StandardEasing),
-        label = "gauge"
-    )
-
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(80.dp)) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawArc(
-                        color = Color.White.copy(alpha = 0.05f),
-                        startAngle = 135f,
-                        sweepAngle = 270f,
-                        useCenter = false,
-                        style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                    drawArc(
-                        color = Success,
-                        startAngle = 135f,
-                        sweepAngle = 270f * animatedScore.value,
-                        useCenter = false,
-                        style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
-                Text(
-                    text = "${(animatedScore.value * 100).toInt()}%",
-                    color = Color.White,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 18.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun MarketImpactCard(sentiment: String, isBullish: Boolean, visible: Boolean) {
-    AnimatedContent(
-        targetState = visible,
-        transitionSpec = { fadeIn(tween(1000, delayMillis = 200)) togetherWith fadeOut() },
-        label = "impact"
-    ) { isVisible ->
-        if (isVisible) {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = if (isBullish) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
-                        contentDescription = null,
-                        tint = if (isBullish) Success else Danger,
-                        modifier = Modifier.size(36.dp)
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = sentiment,
-                        color = if (isBullish) Success else Danger,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 14.sp
-                    )
-                }
-            }
-        } else {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                }
+fun ErrorState(message: String, onBack: () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+            Icon(Icons.Default.ErrorOutline, null, tint = Danger, modifier = Modifier.size(64.dp))
+            Spacer(Modifier.height(16.dp))
+            Text(message, color = Color.White, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Surface)) {
+                Text("RETRY SCAN")
             }
         }
     }

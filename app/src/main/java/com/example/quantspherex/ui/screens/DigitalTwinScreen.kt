@@ -3,6 +3,8 @@ package com.example.quantspherex.ui.screens
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -30,7 +32,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.quantspherex.ui.components.GlassCard
-import com.example.quantspherex.ui.components.QuantSphereBottomBar
 import com.example.quantspherex.ui.navigation.BottomNavigation
 import com.example.quantspherex.ui.theme.*
 import com.patrykandpatrick.vico.compose.chart.Chart
@@ -44,19 +45,16 @@ fun DigitalTwinScreen(
     viewModel: DigitalTwinViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val haptic = LocalHapticFeedback.current
-    val sheetState = rememberModalBottomSheetState()
-    var showBottomSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { 
                     Text(
-                        "DIGITAL TWIN PROJECTION", 
+                        "MARKET TWIN", 
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.sp
+                        color = Color.White
                     ) 
                 },
                 navigationIcon = {
@@ -72,40 +70,13 @@ fun DigitalTwinScreen(
         },
         containerColor = Background
     ) { padding ->
-        Crossfade(
-            targetState = uiState.isLoading, 
-            label = "loadingTwin",
-            animationSpec = tween(QuantSphereMotion.MediumDuration)
-        ) { loading ->
+        Crossfade(targetState = uiState.isLoading, label = "twin") { loading ->
             if (loading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = Primary, strokeWidth = 4.dp)
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            "GENERATING MARKET TWIN...", 
-                            color = Primary, 
-                            style = MaterialTheme.typography.labelMedium,
-                            letterSpacing = 2.sp
-                        )
-                    }
+                    CircularProgressIndicator(color = Primary, strokeWidth = 2.dp)
                 }
             } else {
-                DigitalTwinMainContent(padding, uiState) { 
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    showBottomSheet = true 
-                }
-            }
-        }
-
-        if (showBottomSheet) {
-            ModalBottomSheet(
-                onDismissRequest = { showBottomSheet = false },
-                sheetState = sheetState,
-                containerColor = Surface,
-                dragHandle = { BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.2f)) }
-            ) {
-                TwinFactorDetails(uiState)
+                DigitalTwinMainContent(padding, uiState)
             }
         }
     }
@@ -114,229 +85,147 @@ fun DigitalTwinScreen(
 @Composable
 fun DigitalTwinMainContent(
     padding: PaddingValues, 
-    state: DigitalTwinUiState,
-    onShowFactors: () -> Unit
+    state: DigitalTwinUiState
 ) {
+    val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .padding(horizontal = 20.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = 16.dp)
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // 1. Flagship Health Gauge
+        // Health Index Hero
         HealthScoreGauge(state.healthScore)
 
-        // 2. Intelligence Metrics Grid
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TechnicalCard("MOMENTUM", state.momentum, Icons.Default.Speed, Success, Modifier.weight(1f))
-                TechnicalCard("VOLATILITY", state.volatility, Icons.Default.MonitorHeart, Color.Yellow, Modifier.weight(1f))
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TechnicalCard("LIQUIDITY", state.liquidity, Icons.Default.WaterDrop, Primary, Modifier.weight(1f))
-                RiskMeterCard(state.riskLevel, Modifier.weight(1f))
+        // Metrics Grid
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TechnicalCard("MOMENTUM", state.momentum, Icons.Default.Speed, Success, Modifier.weight(1f))
+            TechnicalCard("RISK PROFILE", state.volatility, Icons.Default.WarningAmber, if(state.volatility.contains("LOW")) Success else Color.Yellow, Modifier.weight(1f))
+        }
+
+        // Recommendation
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("AI RECOMMENDATION", fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(state.recommendation, fontSize = 24.sp, fontWeight = FontWeight.Black, color = if(state.recommendation == "BUY") Success else Color.White)
+                    }
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(50.dp)) {
+                        CircularProgressIndicator(
+                            progress = { state.confidenceScore },
+                            modifier = Modifier.fillMaxSize(),
+                            color = Success,
+                            trackColor = Outline,
+                            strokeCap = StrokeCap.Round,
+                            strokeWidth = 4.dp
+                        )
+                        Text("${(state.confidenceScore * 100).toInt()}%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "Expected Move: ${state.expectedMove}",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Digital twin projection indicates a high-probability phase based on current liquidity markers and neural historical correlation.",
+                    color = TextGray,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                )
             }
         }
 
-        // 3. 24H Forecast Chart
-        ProjectionChartCard(state.projectionData)
-
-        // 4. AI Confidence & Verdict
-        RecommendationCard(state)
-
-        // 5. Deep Analysis CTA
-        Button(
-            onClick = onShowFactors,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Surface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
-        ) {
-            Text("DECODE MARKET FACTORS", color = Color.White, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-            Spacer(Modifier.width(12.dp))
-            Icon(Icons.Default.Insights, contentDescription = null, tint = Primary)
+        // Timeline of Reasoning
+        Column {
+            Text("QUANT REASONING", fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Spacer(Modifier.height(16.dp))
+            state.insights.forEachIndexed { index, insight ->
+                TimelineItem(insight, index == state.insights.size - 1)
+            }
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 
 @Composable
 fun HealthScoreGauge(score: Int) {
-    val animatedScore = animateIntAsState(
-        targetValue = score,
-        animationSpec = QuantSphereMotion.premiumSpring(),
-        label = "scoreAnim"
-    )
-
+    val animatedScore = animateIntAsState(targetValue = score, animationSpec = tween(1500), label = "health")
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text("MARKET HEALTH INDEX", style = MaterialTheme.typography.labelMedium, color = Color.Gray, letterSpacing = 2.sp)
+            Text("HEALTH INDEX", fontSize = 11.sp, color = TextGray, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(24.dp))
             Box(contentAlignment = Alignment.Center) {
-                Canvas(modifier = Modifier.size(180.dp)) {
+                Canvas(modifier = Modifier.size(160.dp)) {
                     drawArc(
-                        color = Color.White.copy(alpha = 0.05f),
+                        color = Outline,
                         startAngle = 135f,
                         sweepAngle = 270f,
                         useCenter = false,
-                        style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
                     )
                     drawArc(
-                        brush = Brush.sweepGradient(listOf(Danger, Color.Yellow, Success, Success)),
+                        color = if(animatedScore.value > 70) Success else if(animatedScore.value > 40) Color.Yellow else Danger,
                         startAngle = 135f,
                         sweepAngle = 270f * (animatedScore.value / 100f),
                         useCenter = false,
-                        style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = animatedScore.value.toString(), fontSize = 56.sp, fontWeight = FontWeight.Black, color = Color.White)
                     Text(
-                        text = animatedScore.value.toString(),
-                        fontSize = 64.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White
+                        text = if(animatedScore.value > 70) "OPTIMAL" else if(animatedScore.value > 40) "STABLE" else "CAUTION", 
+                        fontSize = 12.sp, 
+                        fontWeight = FontWeight.Bold, 
+                        color = if(animatedScore.value > 70) Success else if(animatedScore.value > 40) Color.Yellow else Danger
                     )
-                    Text(text = "STABLE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Success)
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("OPTIMIZED BY QUANT SPHERE AI", color = Primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
         }
     }
 }
 
 @Composable
 fun TechnicalCard(label: String, value: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
-    GlassCard(modifier = modifier) {
-        Column {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = Color.Gray, fontSize = 9.sp)
-            Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
-        }
-    }
-}
-
-@Composable
-fun RiskMeterCard(level: Float, modifier: Modifier = Modifier) {
-    val animatedLevel = animateFloatAsState(targetValue = level, label = "risk")
-    val riskColor = if (level < 0.3f) Success else if (level < 0.7f) Color.Yellow else Danger
-    
-    GlassCard(modifier = modifier) {
-        Column {
-            Text("RISK EXPOSURE", style = MaterialTheme.typography.labelMedium, color = Color.Gray, fontSize = 9.sp)
-            Spacer(Modifier.height(12.dp))
-            LinearProgressIndicator(
-                progress = { animatedLevel.value },
-                modifier = Modifier.fillMaxWidth().height(6.dp),
-                color = riskColor,
-                trackColor = Color.White.copy(alpha = 0.05f),
-                strokeCap = StrokeCap.Round
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = if (level < 0.3f) "LOW" else "MODERATE", 
-                fontSize = 14.sp, 
-                fontWeight = FontWeight.Black, 
-                color = riskColor
-            )
-        }
-    }
-}
-
-@Composable
-fun ProjectionChartCard(data: List<Number>) {
-    val model = entryModelOf(*data.toTypedArray())
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("24H TWIN FORECAST", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
-                Icon(Icons.Default.AutoGraph, contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
-            }
-            Spacer(Modifier.height(20.dp))
-            Chart(
-                chart = lineChart(),
-                model = model,
-                modifier = Modifier.height(160.dp).fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
-fun RecommendationCard(state: DigitalTwinUiState) {
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("AI VERDICT", style = MaterialTheme.typography.labelMedium, color = Primary)
-                    Text(
-                        text = state.recommendation, 
-                        style = MaterialTheme.typography.headlineMedium, 
-                        fontWeight = FontWeight.Black, 
-                        color = Success
-                    )
-                }
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(56.dp)) {
-                    CircularProgressIndicator(
-                        progress = { state.confidenceScore },
-                        modifier = Modifier.fillMaxSize(),
-                        color = Success,
-                        trackColor = Color.White.copy(alpha = 0.05f),
-                        strokeCap = StrokeCap.Round,
-                        strokeWidth = 4.dp
-                    )
-                    Text("${(state.confidenceScore * 100).toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color.White)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "The digital twin projects a strong accumulation phase based on historical correlation and current liquidity peaks. Risk is contained within the first sigma.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f),
-                lineHeight = 22.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun TwinFactorDetails(state: DigitalTwinUiState) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp)
-            .padding(bottom = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+    Box(
+        modifier = modifier
+            .background(Surface, RoundedCornerShape(12.dp))
+            .border(1.dp, Outline, RoundedCornerShape(12.dp))
+            .padding(16.dp)
     ) {
-        Text("MARKET FACTOR DECODING", style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Black)
-        
-        state.insights.forEach { insight ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Verified, contentDescription = null, tint = Primary, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(16.dp))
-                Text(text = insight, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.8f))
+        Column {
+            Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(label, fontSize = 10.sp, color = TextGray, fontWeight = FontWeight.Bold)
+            Text(value, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
+        }
+    }
+}
+
+@Composable
+fun TimelineItem(text: String, isLast: Boolean) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(modifier = Modifier.size(10.dp).background(Primary, CircleShape))
+            if (!isLast) {
+                Box(modifier = Modifier.width(2.dp).height(40.dp).background(Outline))
             }
         }
-        
-        Spacer(Modifier.height(12.dp))
-        
-        Button(
-            onClick = { },
-            modifier = Modifier.fillMaxWidth().height(60.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Primary),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("GENERATE FULL TWIN REPORT", fontWeight = FontWeight.Black)
-        }
+        Spacer(Modifier.width(16.dp))
+        Text(text, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(bottom = 24.dp))
     }
 }

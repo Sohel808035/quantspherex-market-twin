@@ -7,5 +7,6 @@ sealed class Screen(val route: String) {
     object AIAnalysis : Screen("ai_analysis")
     object MarketMemory : Screen("market_memory")
     object DigitalTwin : Screen("digital_twin")
+    object IntelligenceHub : Screen("intelligence_hub")
     object Profile : Screen("profile")
 }

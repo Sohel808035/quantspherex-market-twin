@@ -48,14 +48,14 @@ fun NavigationGraph(navController: NavHostController) {
         composable(Screen.MarketLens.route) {
             MarketLensScreen(navController)
         }
-        composable(Screen.AIAnalysis.route) {
-            AIAnalysisScreen(navController)
-        }
         composable(Screen.MarketMemory.route) {
             MarketMemoryScreen(navController)
         }
         composable(Screen.DigitalTwin.route) {
             DigitalTwinScreen(navController)
+        }
+        composable(Screen.IntelligenceHub.route) {
+            IntelligenceHubScreen(navController)
         }
         composable(Screen.Profile.route) {
             ProfileScreen(navController)

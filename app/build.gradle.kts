@@ -25,8 +25,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "GEMINI_API_KEY", "\"AQ.Ab8RN6IBqOJgyUlZbElPc-hBl05jn3EEJvDvZBUv7GxgKThxUQ\"")
+        }
         release {
             isMinifyEnabled = false
+            buildConfigField("String", "GEMINI_API_KEY", "\"AQ.Ab8RN6IBqOJgyUlZbElPc-hBl05jn3EEJvDvZBUv7GxgKThxUQ\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -39,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -69,7 +74,8 @@ dependencies {
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-    
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
     // CameraX
     val camerax_version = "1.4.2"
     implementation("androidx.camera:camera-camera2:$camerax_version")
@@ -78,7 +84,7 @@ dependencies {
     
     // ML Kit
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
-    
+
     // Coil
     implementation("io.coil-kt:coil-compose:2.7.0")
     
@@ -88,6 +94,9 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+
+    // Gemini
+    implementation(libs.generativeai)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
