@@ -21,7 +21,7 @@ object CompanyDetector {
         CompanyMetadata("INFY", "Infosys", listOf("INFOSYS", "INFY")),
         CompanyMetadata("ICICIBANK", "ICICI Bank", listOf("ICICI BANK", "ICICI")),
         CompanyMetadata("SBIN", "State Bank of India", listOf("SBI", "STATE BANK", "SBIN")),
-        CompanyMetadata("TATAMOTORS", "Tata Motors", listOf("TATA MOTORS")),
+        CompanyMetadata("MARUTI", "Maruti Suzuki", listOf("MARUTI SUZUKI", "MARUTI")),
         CompanyMetadata("BHARTIARTL", "Bharti Airtel", listOf("BHARTI AIRTEL", "AIRTEL")),
         CompanyMetadata("ITC", "ITC Limited", listOf("ITC")),
         CompanyMetadata("LT", "Larsen & Toubro", listOf("L&T", "LARSEN", "LOUBRO")),

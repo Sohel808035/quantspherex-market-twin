@@ -60,8 +60,8 @@ class MarketOrchestrator @Inject constructor(
             if (symbol.isNotBlank()) {
                 marketRepository.getQuote(symbol).onSuccess { data ->
                     Log.d("QuantSphereX", "YAHOO_RESPONSE | Success | Price: ${data.meta.regularMarketPrice}")
-                    livePrice = data.meta.regularMarketPrice
-                    prevClose = data.meta.previousClose
+                    livePrice = data.meta.regularMarketPrice ?: 0.0
+                    prevClose = data.meta.chartPreviousClose ?: data.meta.previousClose ?: 0.0
                     history = data.indicators.quote.firstOrNull()?.close?.filterNotNull() ?: emptyList()
                 }.onFailure {
                     Log.e("QuantSphereX", "YAHOO_RESPONSE | Failed | ${it.message}")

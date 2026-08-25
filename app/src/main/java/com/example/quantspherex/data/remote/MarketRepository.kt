@@ -15,7 +15,9 @@ class MarketRepository @Inject constructor() {
 
     suspend fun getNifty(): Result<ChartResult> = getQuote("^NSEI")
     suspend fun getSensex(): Result<ChartResult> = getQuote("^BSESN")
-    suspend fun getUsdInr(): Result<ChartResult> = getQuote("INR=X")
+    suspend fun getBankNifty(): Result<ChartResult> = getQuote("^NSEBANK")
+    suspend fun getFinNifty(): Result<ChartResult> = getQuote("^CNXFIN")
+    suspend fun getIndiaVix(): Result<ChartResult> = getQuote("^INDIAVIX")
 
     suspend fun getQuote(symbol: String): Result<ChartResult> = withContext(Dispatchers.IO) {
         Log.d("QuantSphereX", "YAHOO_FETCH_START | Symbol: $symbol")
@@ -37,4 +39,18 @@ class MarketRepository @Inject constructor() {
             }
         }
     }
+
+    suspend fun getLiveNews(query: String = "NIFTY"): Result<List<YahooNewsItem>> = withContext(Dispatchers.IO) {
+        Log.d("QuantSphereX", "YAHOO_NEWS_FETCH_START | Query: $query")
+        try {
+            val response = api.getNews(query, newsCount = 20)
+            val newsList = response.news?.filter { !it.title.isNullOrBlank() } ?: emptyList()
+            Log.d("QuantSphereX", "YAHOO_NEWS_FETCH_SUCCESS | Query: $query | Count: ${newsList.size}")
+            Result.success(newsList)
+        } catch (e: Exception) {
+            Log.e("QuantSphereX", "YAHOO_NEWS_FETCH_ERROR | Query: $query | ${e.message}")
+            Result.failure(e)
+        }
+    }
 }
+

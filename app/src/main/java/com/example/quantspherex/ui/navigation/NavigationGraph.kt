@@ -60,5 +60,8 @@ fun NavigationGraph(navController: NavHostController) {
         composable(Screen.Profile.route) {
             ProfileScreen(navController)
         }
+        composable(Screen.SectorHeatmap.route) {
+            SectorHeatmapScreen(navController)
+        }
     }
 }

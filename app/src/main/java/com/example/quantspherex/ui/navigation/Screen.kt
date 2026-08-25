@@ -9,4 +9,5 @@ sealed class Screen(val route: String) {
     object DigitalTwin : Screen("digital_twin")
     object IntelligenceHub : Screen("intelligence_hub")
     object Profile : Screen("profile")
+    object SectorHeatmap : Screen("sector_heatmap")
 }

@@ -22,7 +22,6 @@ object CompanyDatabase {
         Company("Persistent Systems", "PERSISTENT.NS", "IT", listOf("Persistent")),
 
         // Automobile
-        Company("Tata Motors", "TATAMOTORS.NS", "Automobile", listOf("Tata Motors", "Tata", "TELCO")),
         Company("Maruti Suzuki", "MARUTI.NS", "Automobile", listOf("Maruti", "Suzuki")),
         Company("Mahindra & Mahindra", "M&M.NS", "Automobile", listOf("M&M", "Mahindra")),
         Company("Bajaj Auto", "BAJAJ-AUTO.NS", "Automobile", listOf("Bajaj Auto", "Bajaj")),

@@ -24,7 +24,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -99,21 +98,21 @@ fun MarketLensScreen(
             if (permissionState.status.isGranted) {
                 CameraPreview(cameraController)
                 
-                // AMOLED Overlay
+                // Dark Gradient Overlay
                 Box(modifier = Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        listOf(Color.Black.copy(0.4f), Color.Transparent, Color.Black.copy(0.6f))
+                        listOf(Color.Black.copy(0.5f), Color.Transparent, Color.Black.copy(0.7f))
                     )
                 ))
 
                 ScanningFrameOverlay()
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "Camera Permission Required", color = Color.White)
+                    Text(text = "Camera Permission Required for AI Scanning", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
 
-            // Minimal Top Bar
+            // Groww-Style Top Header Bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -124,25 +123,31 @@ fun MarketLensScreen(
             ) {
                 IconButton(
                     onClick = { navController.popBackStack() },
-                    modifier = Modifier.background(Color.Black.copy(0.3f), CircleShape)
+                    modifier = Modifier.background(Color.Black.copy(0.5f), CircleShape)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
                 
-                Text(
-                    "MARKET LENS",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Black,
-                    color = Primary,
-                    letterSpacing = 2.sp
-                )
+                Surface(
+                    color = GrowwGreenBg,
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        "AI MARKET LENS",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Black,
+                        color = GrowwGreen,
+                        letterSpacing = 1.5.sp
+                    )
+                }
 
                 IconButton(
                     onClick = { 
                         val isTorchOn = cameraController.torchState.value == TorchState.ON
                         cameraController.enableTorch(!isTorchOn)
                     },
-                    modifier = Modifier.background(Color.Black.copy(0.3f), CircleShape)
+                    modifier = Modifier.background(Color.Black.copy(0.5f), CircleShape)
                 ) {
                     Icon(Icons.Default.FlashOn, contentDescription = "Flash", tint = Color.White)
                 }
@@ -158,22 +163,25 @@ fun MarketLensScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.ErrorOutline, null, tint = Danger, modifier = Modifier.size(64.dp))
+                        Icon(Icons.Default.ErrorOutline, null, tint = GrowwRed, modifier = Modifier.size(64.dp))
                         Spacer(Modifier.height(16.dp))
                         Text(uiState.error!!, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         Spacer(Modifier.height(24.dp))
-                        Button(onClick = { viewModel.clearState() }, colors = ButtonDefaults.buttonColors(containerColor = Surface)) {
-                            Text("RETRY SCAN")
+                        Button(
+                            onClick = { viewModel.clearState() },
+                            colors = ButtonDefaults.buttonColors(containerColor = GrowwGreen)
+                        ) {
+                            Text("RETRY SCAN", fontWeight = FontWeight.Bold, color = Background)
                         }
                     }
                 }
             }
 
-            // Minimal Bottom Controls
+            // Minimal Controls
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = 32.dp),
+                    .padding(bottom = 24.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 Row(
@@ -183,16 +191,16 @@ fun MarketLensScreen(
                 ) {
                     IconButton(
                         onClick = { galleryLauncher.launch("image/*") },
-                        modifier = Modifier.size(48.dp).background(Color.White.copy(0.1f), CircleShape)
+                        modifier = Modifier.size(48.dp).background(Surface, CircleShape).border(1.dp, SurfaceBorder, CircleShape)
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, null, tint = Color.White)
+                        Icon(Icons.Default.PhotoLibrary, null, tint = GrowwGreen)
                     }
 
-                    // Premium Capture Button
+                    // Signature Groww Capture Button
                     Box(
                         modifier = Modifier
-                            .size(80.dp)
-                            .border(2.dp, Color.White.copy(0.5f), CircleShape)
+                            .size(76.dp)
+                            .border(3.dp, GrowwGreen, CircleShape)
                             .padding(6.dp)
                             .clip(CircleShape)
                             .clickable {
@@ -201,15 +209,15 @@ fun MarketLensScreen(
                                     viewModel.processImage(uri, context)
                                 }
                             }
-                            .background(Color.White),
+                            .background(GrowwGreen),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.CameraAlt, null, tint = Color.Black, modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.CameraAlt, null, tint = Background, modifier = Modifier.size(32.dp))
                     }
 
                     IconButton(
                         onClick = { /* Help */ },
-                        modifier = Modifier.size(48.dp).background(Color.White.copy(0.1f), CircleShape)
+                        modifier = Modifier.size(48.dp).background(Surface, CircleShape).border(1.dp, SurfaceBorder, CircleShape)
                     ) {
                         Icon(Icons.Default.QuestionMark, null, tint = Color.White)
                     }
@@ -273,30 +281,37 @@ fun ScanningFrameOverlay() {
             Box(
                 modifier = Modifier
                     .size(width = 300.dp, height = 220.dp)
-                    .border(1.dp, Color.White.copy(0.3f), RoundedCornerShape(14.dp))
+                    .border(2.dp, GrowwGreen.copy(0.6f), RoundedCornerShape(16.dp))
             ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val yOffset = maxHeight * lineOffset
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(1.dp)
+                            .height(2.dp)
                             .offset(y = yOffset)
                             .background(
                                 Brush.horizontalGradient(
-                                    listOf(Color.Transparent, Primary, Color.Transparent)
+                                    listOf(Color.Transparent, GrowwGreen, Color.Transparent)
                                 )
                             )
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                "ALIGN TEXT WITHIN FRAME",
-                color = Color.White.copy(0.6f),
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 2.sp
-            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Surface(
+                color = Surface,
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Text(
+                    "ALIGN FINANCIAL NEWS WITHIN FRAME",
+                    color = GrowwGreen,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
         }
     }
 }
@@ -310,13 +325,14 @@ fun ProcessingOverlay() {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = Primary, strokeWidth = 2.dp, modifier = Modifier.size(48.dp))
+            CircularProgressIndicator(color = GrowwGreen, strokeWidth = 3.dp, modifier = Modifier.size(52.dp))
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                "DECODING MARKET DATA...",
-                color = Primary,
+                "DECODING MARKET DATA WITH GEMINI AI...",
+                color = GrowwGreen,
                 style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 2.sp
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.5.sp
             )
         }
     }

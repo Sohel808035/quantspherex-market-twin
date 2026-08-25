@@ -10,7 +10,18 @@ import javax.inject.Singleton
 class WatchlistRepository @Inject constructor(
     private val marketRepository: MarketRepository
 ) {
-    private val defaultSymbols = listOf("RELIANCE.NS", "HDFCBANK.NS", "TCS.NS", "INFY.NS")
+    private val defaultSymbols = listOf(
+        "RELIANCE.NS",
+        "HDFCBANK.NS",
+        "TCS.NS",
+        "INFY.NS",
+        "ICICIBANK.NS",
+        "SBIN.NS",
+        "BHARTIARTL.NS",
+        "MARUTI.NS",
+        "WIPRO.NS",
+        "AXISBANK.NS"
+    )
 
     suspend fun getWatchlistQuotes(): List<Result<ChartResult>> = coroutineScope {
         defaultSymbols.map { symbol ->

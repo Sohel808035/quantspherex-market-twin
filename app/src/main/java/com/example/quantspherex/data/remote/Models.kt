@@ -18,12 +18,13 @@ data class ChartResult(
 )
 
 data class Meta(
-    @SerializedName("currency") val currency: String,
-    @SerializedName("symbol") val symbol: String,
-    @SerializedName("regularMarketPrice") val regularMarketPrice: Double,
-    @SerializedName("previousClose") val previousClose: Double,
-    @SerializedName("exchangeTimezoneName") val exchangeTimezoneName: String,
-    @SerializedName("fullExchangeName") val fullExchangeName: String
+    @SerializedName("currency") val currency: String?,
+    @SerializedName("symbol") val symbol: String?,
+    @SerializedName("regularMarketPrice") val regularMarketPrice: Double?,
+    @SerializedName("previousClose") val previousClose: Double?,
+    @SerializedName("chartPreviousClose") val chartPreviousClose: Double?,
+    @SerializedName("exchangeTimezoneName") val exchangeTimezoneName: String?,
+    @SerializedName("fullExchangeName") val fullExchangeName: String?
 )
 
 data class Indicators(
@@ -38,3 +39,18 @@ data class Quote(
 data class AdjClose(
     @SerializedName("adjclose") val adjclose: List<Double?>
 )
+
+data class YahooNewsSearchResponse(
+    @SerializedName("news") val news: List<YahooNewsItem>?
+)
+
+data class YahooNewsItem(
+    @SerializedName("uuid") val uuid: String?,
+    @SerializedName("title") val title: String?,
+    @SerializedName("publisher") val publisher: String?,
+    @SerializedName("link") val link: String?,
+    @SerializedName("providerPublishTime") val providerPublishTime: Long?,
+    @SerializedName("type") val type: String?,
+    @SerializedName("relatedTickers") val relatedTickers: List<String>?
+)
+
