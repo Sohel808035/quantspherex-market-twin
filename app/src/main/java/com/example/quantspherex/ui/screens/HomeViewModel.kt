@@ -24,30 +24,32 @@ data class WatchlistData(
 )
 
 data class HomeUiState(
-    val niftyPrice: String = "--",
-    val niftyChange: String = "--",
+    val niftyPrice: String = "N/A",
+    val niftyChange: String = "N/A",
     val niftyIsPositive: Boolean = true,
 
-    val sensexPrice: String = "--",
-    val sensexChange: String = "--",
+    val sensexPrice: String = "N/A",
+    val sensexChange: String = "N/A",
     val sensexIsPositive: Boolean = true,
 
-    val bankNiftyPrice: String = "--",
-    val bankNiftyChange: String = "--",
+    val bankNiftyPrice: String = "N/A",
+    val bankNiftyChange: String = "N/A",
     val bankNiftyIsPositive: Boolean = true,
 
-    val finNiftyPrice: String = "--",
-    val finNiftyChange: String = "--",
+    val finNiftyPrice: String = "N/A",
+    val finNiftyChange: String = "N/A",
     val finNiftyIsPositive: Boolean = true,
 
-    val vixPrice: String = "--",
-    val vixChange: String = "--",
+    val vixPrice: String = "N/A",
+    val vixChange: String = "N/A",
     val vixIsPositive: Boolean = true,
 
     val watchlist: List<WatchlistData> = emptyList(),
     val displayWatchlist: List<WatchlistData> = emptyList(),
     val selectedTab: String = "Watchlist",
     val niftyChartData: List<Float> = emptyList(),
+    val aiPulseConfidence: Int = 0,
+    val aiPulseInsight: String = "N/A",
     val loading: Boolean = true,
     val error: String? = null
 )
@@ -123,82 +125,87 @@ class HomeViewModel @Inject constructor(
 
             _uiState.update { state ->
                 val allWatchlist = watchlistResults.mapIndexed { index, result ->
-                    result.toWatchlistData(defaultWatchlistNames.getOrElse(index) { "" })
+                    val existingItem = state.watchlist.getOrNull(index)
+                    result.toWatchlistData(defaultWatchlistNames.getOrElse(index) { "" }, existingItem)
                 }
                 val currentTab = state.selectedTab
                 val filtered = filterWatchlist(allWatchlist, currentTab)
 
                 state.copy(
                     loading = false,
-                    niftyPrice = niftyResult.formatPrice(),
-                    niftyChange = niftyResult.formatChange(),
-                    niftyIsPositive = niftyResult.isPositive(),
+                    niftyPrice = niftyResult.formatPrice(state.niftyPrice),
+                    niftyChange = niftyResult.formatChange(state.niftyChange),
+                    niftyIsPositive = niftyResult.isPositive(state.niftyIsPositive),
 
-                    sensexPrice = sensexResult.formatPrice(),
-                    sensexChange = sensexResult.formatChange(),
-                    sensexIsPositive = sensexResult.isPositive(),
+                    sensexPrice = sensexResult.formatPrice(state.sensexPrice),
+                    sensexChange = sensexResult.formatChange(state.sensexChange),
+                    sensexIsPositive = sensexResult.isPositive(state.sensexIsPositive),
 
-                    bankNiftyPrice = bankNiftyResult.formatPrice(),
-                    bankNiftyChange = bankNiftyResult.formatChange(),
-                    bankNiftyIsPositive = bankNiftyResult.isPositive(),
+                    bankNiftyPrice = bankNiftyResult.formatPrice(state.bankNiftyPrice),
+                    bankNiftyChange = bankNiftyResult.formatChange(state.bankNiftyChange),
+                    bankNiftyIsPositive = bankNiftyResult.isPositive(state.bankNiftyIsPositive),
 
-                    finNiftyPrice = finNiftyResult.formatPrice(),
-                    finNiftyChange = finNiftyResult.formatChange(),
-                    finNiftyIsPositive = finNiftyResult.isPositive(),
+                    finNiftyPrice = finNiftyResult.formatPrice(state.finNiftyPrice),
+                    finNiftyChange = finNiftyResult.formatChange(state.finNiftyChange),
+                    finNiftyIsPositive = finNiftyResult.isPositive(state.finNiftyIsPositive),
 
-                    vixPrice = vixResult.formatPrice(),
-                    vixChange = vixResult.formatChange(),
-                    vixIsPositive = vixResult.isPositive(),
+                    vixPrice = vixResult.formatPrice(state.vixPrice),
+                    vixChange = vixResult.formatChange(state.vixChange),
+                    vixIsPositive = vixResult.isPositive(state.vixIsPositive),
 
-                    niftyChartData = niftyResult.toChartData(),
+                    niftyChartData = niftyResult.toChartData().ifEmpty { state.niftyChartData },
                     watchlist = allWatchlist,
                     displayWatchlist = filtered
                 )
             }
         } catch (e: Exception) {
             Log.e("QuantSphereX", "MARKET_FETCH_FAILED | ${e.message}")
-            _uiState.update { it.copy(loading = false, error = "Unable to fetch live market data") }
+            _uiState.update { it.copy(loading = false) }
         }
     }
 
-    private fun Result<ChartResult>.formatPrice(): String {
-        val result = getOrNull() ?: return "--"
+    private fun Result<ChartResult>.formatPrice(fallback: String = "N/A"): String {
+        val result = getOrNull() ?: return fallback
         val price = result.meta.regularMarketPrice ?: 0.0
-        return String.format("%.2f", price)
+        return if (price > 0.0) String.format(java.util.Locale.US, "%,.2f", price) else fallback
     }
 
-    private fun Result<ChartResult>.formatChange(): String {
-        val result = getOrNull() ?: return "--"
+    private fun Result<ChartResult>.formatChange(fallback: String = "N/A"): String {
+        val result = getOrNull() ?: return fallback
         val price = result.meta.regularMarketPrice ?: 0.0
         val prevClose = result.meta.chartPreviousClose ?: result.meta.previousClose ?: 0.0
-        if (prevClose <= 0.0 || prevClose.isNaN() || price.isNaN()) return "+0.00 (+0.00%)"
+        if (prevClose <= 0.0 || prevClose.isNaN() || price.isNaN()) return fallback
         val change = price - prevClose
         val percent = (change / prevClose) * 100
-        if (percent.isNaN() || percent.isInfinite()) return String.format("%+.2f (+0.00%%)", change)
-        return String.format("%+.2f (%+.2f%%)", change, percent)
+        if (percent.isNaN() || percent.isInfinite()) return String.format(java.util.Locale.US, "%+,.2f (+0.00%%)", change)
+        return String.format(java.util.Locale.US, "%+,.2f (%+.2f%%)", change, percent)
     }
 
-    private fun Result<ChartResult>.isPositive(): Boolean {
-        val result = getOrNull() ?: return true
+    private fun Result<ChartResult>.isPositive(fallback: Boolean = true): Boolean {
+        val result = getOrNull() ?: return fallback
         val price = result.meta.regularMarketPrice ?: 0.0
         val prevClose = result.meta.chartPreviousClose ?: result.meta.previousClose ?: 0.0
-        if (prevClose <= 0.0) return true
+        if (prevClose <= 0.0) return fallback
         return price >= prevClose
     }
 
-    private fun Result<ChartResult>.toWatchlistData(name: String): WatchlistData {
-        val result = getOrNull() ?: return WatchlistData("N/A", name, "--", "--", true, 0.0)
+    private fun Result<ChartResult>.toWatchlistData(name: String, fallback: WatchlistData? = null): WatchlistData {
+        val result = getOrNull() ?: return fallback ?: WatchlistData("N/A", name, "N/A", "N/A", true, 0.0)
         val price = result.meta.regularMarketPrice ?: 0.0
         val prevClose = result.meta.chartPreviousClose ?: result.meta.previousClose ?: 0.0
         val symbol = result.meta.symbol?.removeSuffix(".NS") ?: "N/A"
         val change = if (prevClose > 0.0) price - prevClose else 0.0
         val rawPercent = if (prevClose > 0.0) (change / prevClose) * 100 else 0.0
         val percent = if (rawPercent.isNaN() || rawPercent.isInfinite()) 0.0 else rawPercent
+        
+        val formattedPrice = if (price > 0) String.format(java.util.Locale.US, "₹%,.2f", price) else "N/A"
+        val formattedChange = if (prevClose > 0) String.format(java.util.Locale.US, "%+,.2f (%+.2f%%)", change, percent) else "N/A"
+
         return WatchlistData(
             symbol = symbol,
             name = name,
-            price = String.format("₹%.2f", price),
-            change = String.format("%+.2f (%+.2f%%)", change, percent),
+            price = formattedPrice,
+            change = formattedChange,
             isPositive = change >= 0,
             rawPercent = percent
         )

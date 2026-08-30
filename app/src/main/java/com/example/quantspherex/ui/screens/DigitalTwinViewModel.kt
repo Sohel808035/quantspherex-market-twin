@@ -14,15 +14,15 @@ import javax.inject.Inject
 data class DigitalTwinUiState(
     val isLoading: Boolean = true,
     val healthScore: Int = 0,
-    val momentum: String = "--",
-    val volatility: String = "--",
-    val liquidity: String = "OPTIMAL",
+    val momentum: String = "N/A",
+    val volatility: String = "N/A",
+    val liquidity: String = "N/A",
     val riskLevel: Float = 0.5f,
     val confidenceScore: Float = 0f,
     val projectionData: List<Number> = emptyList(),
-    val recommendation: String = "--",
+    val recommendation: String = "N/A",
     val insights: List<String> = emptyList(),
-    val expectedMove: String = "--"
+    val expectedMove: String = "N/A"
 )
 
 @HiltViewModel
@@ -36,8 +36,8 @@ class DigitalTwinViewModel @Inject constructor(
                 Log.d("QuantSphereX", "DIGITAL_TWIN_READY | Symbol: ${result.symbol ?: "N/A"}")
                 
                 val sentiment = result.sentiment ?: "Neutral"
-                val confidence = result.confidence ?: 0.5f
-                val expectedMove = result.expectedMove ?: "Consolidation"
+                val confidence = result.confidence ?: 0.0f
+                val expectedMove = result.expectedMove ?: "N/A"
                 val risk = result.risk ?: "Medium"
                 
                 // Formula: 40% sentiment, 30% confidence, 20% momentum, 10% volatility
@@ -56,7 +56,7 @@ class DigitalTwinViewModel @Inject constructor(
                     volatility = risk.uppercase(),
                     riskLevel = if (risk.contains("High", true)) 0.8f else if (risk.contains("Medium", true)) 0.5f else 0.2f,
                     confidenceScore = if(confidence <= 1f) confidence else confidence / 100f,
-                    projectionData = listOf(150, 155, 153, 162, 160, 168, 175, 172, 185), // Mocked for hackathon
+                    projectionData = emptyList(),
                     recommendation = result.verdict ?: "Hold",
                     insights = result.reasoning ?: emptyList(),
                     expectedMove = expectedMove

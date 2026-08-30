@@ -31,8 +31,8 @@ import com.example.quantspherex.ui.theme.*
  */
 @Composable
 fun AIMarketPulseCard(
-    confidence: Int = 78,
-    insight: String = "Institutional inflows accelerating. Banking & IT sectors showing strong momentum with FII net buying.",
+    confidence: Int,
+    insight: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

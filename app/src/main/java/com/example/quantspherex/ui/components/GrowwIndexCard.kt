@@ -38,11 +38,8 @@ fun GrowwIndexCard(
     val accentBg    = if (isPositive) MintBg    else NegativeBg
 
     val chartModel = remember(chartData, isPositive) {
-        when {
-            chartData.isNotEmpty() -> entryModelOf(*chartData.toTypedArray())
-            isPositive -> entryModelOf(1f, 1.2f, 1.1f, 1.4f, 1.3f, 1.6f, 1.8f)
-            else       -> entryModelOf(1.8f, 1.6f, 1.5f, 1.3f, 1.4f, 1.1f, 1f)
-        }
+        if (chartData.isNotEmpty()) entryModelOf(*chartData.toTypedArray())
+        else entryModelOf(0f)
     }
 
     // Press-scale feedback

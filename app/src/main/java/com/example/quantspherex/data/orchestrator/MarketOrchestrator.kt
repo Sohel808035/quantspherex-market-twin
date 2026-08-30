@@ -70,17 +70,27 @@ class MarketOrchestrator @Inject constructor(
                 Log.w("QuantSphereX", "YAHOO_SKIP | Symbol is blank")
             }
 
+            // 3.5 Market Memory (Historical Event Retrieval)
+            Log.d("QuantSphereX", "MARKET_MEMORY_START | Company=$companyName")
+            val similarEvents = historicalEventRepository.getSimilarEvents(
+                ocrText = cleanedText,
+                company = companyName,
+                sector = sector
+            )
+            Log.d("QuantSphereX", "MARKET_MEMORY_MATCHES | Count=${similarEvents.size}")
+
             // 4. AI Reasoning (Quant Logic)
+            Log.d("QuantSphereX", "MARKET_MEMORY_PASSING_TO_LLM")
             Log.d("QuantSphereX", "REASONING_START | Company: $companyName, Price: $livePrice")
             var result = geminiService.analyzeFinancialNews(
                 ocrText = ocrText,
                 companyName = companyName,
                 livePrice = livePrice,
                 prevClose = prevClose,
-                peRatio = if(livePrice > 0) "24.5" else "--", 
-                marketCap = if(livePrice > 0) "12.4T" else "--",
-                historicalPrices = history.takeLast(7)
+                historicalPrices = history.takeLast(7),
+                similarEvents = similarEvents
             )
+            Log.d("QuantSphereX", "MARKET_MEMORY_COMPLETE")
 
             // 5. Intelligence Fallback (Never return null to the UI)
             if (result == null) {
@@ -102,13 +112,13 @@ class MarketOrchestrator @Inject constructor(
                         "Sentiment analyzed as ${extractionResult.sentiment ?: "Neutral"} with ${(if (fallbackConfidence <= 1f) fallbackConfidence * 100 else fallbackConfidence).toInt()}% confidence.",
                         "Market impact categorized as ${extractionResult.eventType ?: "Actionable"}."
                     ),
-                    similarEvents = emptyList(),
-                    currentPrice = if (livePrice > 0) String.format("%.2f", livePrice) else "0.00",
+                    similarEvents = similarEvents,
+                    currentPrice = if (livePrice > 0) String.format("%.2f", livePrice) else "N/A",
                     priceChange = if (livePrice > 0 && prevClose > 0) {
                         val diff = livePrice - prevClose
                         val pct = (diff / prevClose) * 100
                         String.format("%+.2f (%+.2f%%)", diff, pct)
-                    } else "0.00 (0.00%)",
+                    } else "N/A",
                     detectedCompanies = listOf(symbol).filter { it.isNotBlank() }
                 )
             } else {
@@ -116,16 +126,33 @@ class MarketOrchestrator @Inject constructor(
                 
                 // Final normalization before return
                 result.apply {
-                    if (currentPrice.isNullOrEmpty() || currentPrice == "--") {
-                        currentPrice = if (livePrice > 0) String.format("%.2f", livePrice) else "0.00"
+                    this.similarEvents = similarEvents
+                    if (this.company.isNullOrBlank() || this.company == "Unknown Company") {
+                        this.company = companyName
                     }
-                    if (priceChange.isNullOrEmpty() || priceChange == "--") {
-                        priceChange = if (livePrice > 0 && prevClose > 0) {
+                    if (this.symbol.isNullOrBlank() || this.symbol == "--") {
+                        this.symbol = if (extractionResult.symbol.isNullOrBlank()) "--" else extractionResult.symbol
+                    }
+                    if (this.sector.isNullOrBlank() || this.sector == "Unknown Sector") {
+                        this.sector = extractionResult.sector ?: "Diversified"
+                    }
+
+                    if (livePrice > 0) {
+                        Log.d("QuantSphereX", "LIVE_DATA_BOUND | Symbol=$symbol, Price=$livePrice")
+                        currentPrice = String.format("%.2f", livePrice)
+                        if (prevClose > 0) {
                             val diff = livePrice - prevClose
                             val pct = (diff / prevClose) * 100
-                            String.format("%+.2f (%+.2f%%)", diff, pct)
-                        } else "0.00 (0.00%)"
+                            priceChange = String.format("%+.2f (%+.2f%%)", diff, pct)
+                        } else {
+                            priceChange = "N/A"
+                        }
+                    } else {
+                        Log.w("QuantSphereX", "LIVE_DATA_MISSING | Symbol=$symbol")
+                        currentPrice = "N/A"
+                        priceChange = "N/A"
                     }
+
                     if (detectedCompanies == null) {
                         detectedCompanies = listOf(symbol).filter { it.isNotBlank() }
                     }

@@ -27,10 +27,12 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "GEMINI_API_KEY", "\"AQ.Ab8RN6IBqOJgyUlZbElPc-hBl05jn3EEJvDvZBUv7GxgKThxUQ\"")
+            buildConfigField("String", "GROQ_API_KEY", "\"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\"")
         }
         release {
             isMinifyEnabled = false
             buildConfigField("String", "GEMINI_API_KEY", "\"AQ.Ab8RN6IBqOJgyUlZbElPc-hBl05jn3EEJvDvZBUv7GxgKThxUQ\"")
+            buildConfigField("String", "GROQ_API_KEY", "\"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\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

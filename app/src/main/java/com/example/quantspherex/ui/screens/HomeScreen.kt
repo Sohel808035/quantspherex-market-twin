@@ -49,7 +49,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
     var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabs = listOf("Watchlist", "Gainers", "Losers", "AI Picks")
+    val tabs = listOf("Watchlist", "Gainers", "Losers")
 
     // ── LIVE pulse animation ─────────────────────────────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "live_pulse")
@@ -207,17 +207,19 @@ fun HomeScreen(
             }
 
             // ── AI Market Pulse Card ──────────────────────────────────
-            item {
-                AIMarketPulseCard(
-                    confidence = 78,
-                    insight = "Nifty 50 holding key support at 24,200. FII inflows ₹3,420 Cr today. Banking & IT leading with strong momentum.",
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        navController.navigate(Screen.DigitalTwin.route)
-                    },
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Spacer(Modifier.height(20.dp))
+            if (uiState.aiPulseInsight != "N/A") {
+                item {
+                    AIMarketPulseCard(
+                        confidence = uiState.aiPulseConfidence,
+                        insight = uiState.aiPulseInsight,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            navController.navigate(Screen.DigitalTwin.route)
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    Spacer(Modifier.height(20.dp))
+                }
             }
 
             // ── AI Tools Grid ─────────────────────────────────────────
@@ -267,6 +269,54 @@ fun HomeScreen(
                     ) {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         navController.navigate(Screen.IntelligenceHub.route)
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+
+            // ── AI Conviction Engine Entry ───────────────────────────
+            item {
+                SectionLabel(
+                    label = "AI CONVICTION ENGINE",
+                    trailing = {
+                        Text(
+                            "See All",
+                            color = MintAccent,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                navController.navigate(Screen.AIOpportunities.route)
+                            }
+                        )
+                    }
+                )
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(CardSurface)
+                        .border(1.dp, GlassBorder, RoundedCornerShape(18.dp))
+                        .clickable { navController.navigate(Screen.AIOpportunities.route) }
+                        .padding(16.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(MintBg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.AutoGraph, null, tint = MintAccent, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Today's AI Opportunities", fontWeight = FontWeight.Black, color = TextWhite, fontSize = 14.sp)
+                            Text("Discover 5 high-conviction quant signals", color = TextMuted, fontSize = 11.sp)
+                        }
+                        Icon(Icons.Default.ChevronRight, null, tint = TextMuted)
                     }
                 }
                 Spacer(Modifier.height(20.dp))

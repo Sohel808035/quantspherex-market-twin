@@ -50,14 +50,13 @@ class SectorHeatmapViewModel @Inject constructor(
         val result = sectorRepository.getLiveSectors()
 
         result.onSuccess { sectors ->
-            val validSectors = sectors.filter { it.price > 0 }
-            val avgChange = if (validSectors.isNotEmpty()) {
-                validSectors.map { it.changePercent }.average()
+            val avgChange = if (sectors.isNotEmpty()) {
+                sectors.map { it.changePercent }.average()
             } else 0.0
 
             val mood = when {
-                avgChange > 0.05 -> "Bullish"
-                avgChange < -0.05 -> "Bearish"
+                avgChange > 0.5 -> "Bullish"
+                avgChange < -0.5 -> "Bearish"
                 else -> "Neutral"
             }
 

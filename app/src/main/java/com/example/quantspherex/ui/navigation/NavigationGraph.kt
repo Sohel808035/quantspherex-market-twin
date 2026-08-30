@@ -4,8 +4,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.quantspherex.ui.screens.*
 import com.example.quantspherex.ui.theme.QuantSphereMotion
 
@@ -51,8 +53,20 @@ fun NavigationGraph(navController: NavHostController) {
         composable(Screen.MarketMemory.route) {
             MarketMemoryScreen(navController)
         }
-        composable(Screen.DigitalTwin.route) {
-            DigitalTwinScreen(navController)
+        composable(
+            route = Screen.DigitalTwin.route,
+            arguments = listOf(
+                navArgument("symbol") {
+                    type = NavType.StringType
+                    defaultValue = "HDFCBANK.NS"
+                },
+                navArgument("company") {
+                    type = NavType.StringType
+                    defaultValue = "HDFC Bank"
+                }
+            )
+        ) {
+            DigitalTwinRadarScreen(navController)
         }
         composable(Screen.IntelligenceHub.route) {
             IntelligenceHubScreen(navController)
@@ -62,6 +76,9 @@ fun NavigationGraph(navController: NavHostController) {
         }
         composable(Screen.SectorHeatmap.route) {
             SectorHeatmapScreen(navController)
+        }
+        composable(Screen.AIOpportunities.route) {
+            AIOpportunitiesScreen(navController)
         }
     }
 }

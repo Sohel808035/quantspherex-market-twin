@@ -33,7 +33,8 @@ data class Indicators(
 )
 
 data class Quote(
-    @SerializedName("close") val close: List<Double?>
+    @SerializedName("close") val close: List<Double?>,
+    @SerializedName("volume") val volume: List<Long?>? = null
 )
 
 data class AdjClose(

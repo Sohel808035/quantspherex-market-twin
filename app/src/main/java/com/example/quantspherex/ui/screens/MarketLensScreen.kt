@@ -328,12 +328,13 @@ fun ProcessingOverlay() {
             CircularProgressIndicator(color = GrowwGreen, strokeWidth = 3.dp, modifier = Modifier.size(52.dp))
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                "DECODING MARKET DATA WITH GEMINI AI...",
+                "DECODING MARKET DATA WITH QuantSphereX..",
                 color = GrowwGreen,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.5.sp
             )
         }
+
     }
 }

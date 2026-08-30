@@ -34,8 +34,7 @@ fun GrowwStockCard(
     val accentColor = if (stock.isPositive) MintAccent else NegativeRed
 
     val sparklineModel = remember(stock.symbol, stock.isPositive) {
-        if (stock.isPositive) entryModelOf(1f, 1.2f, 1.1f, 1.5f, 1.3f, 1.7f)
-        else entryModelOf(1.7f, 1.5f, 1.6f, 1.2f, 1.3f, 1f)
+        entryModelOf(0f)
     }
 
     val avatarColor = remember(stock.symbol) {
@@ -50,15 +49,8 @@ fun GrowwStockCard(
         }
     }
 
-    // Volume display (deterministic mock based on symbol)
-    val volume = remember(stock.symbol) {
-        val hash = kotlin.math.abs(stock.symbol.hashCode())
-        val vol = (hash % 9_000_000L) + 1_000_000L
-        when {
-            vol >= 1_000_000 -> "${vol / 1_000_000}.${(vol % 1_000_000) / 100_000}M"
-            else -> "${vol / 1_000}K"
-        }
-    }
+    // Volume display
+    val volume = "N/A"
 
     // Press scale feedback
     val interactionSource = remember { MutableInteractionSource() }
