@@ -1,178 +1,368 @@
-# 📈 QuantSphereX — AI-Powered Market Intelligence
 
-### *Turn your smartphone camera into a financial intelligence engine.*
+# 📈 QuantSphereX
+### AI-Powered Market Intelligence & Financial Digital Twin
 
-QuantSphereX is a **phone-first AI fintech application** built for the **iQOO Hackathon 2026**. It captures financial news, extracts market intelligence using an LLM, validates companies with live Yahoo Finance data, retrieves similar historical market events, and generates an explainable **Digital Twin** for investors.
+<p align="center">
+  <strong>Turn your smartphone camera into a financial intelligence engine.</strong>
+  <br/>
+  Bridging financial news, artificial intelligence and quantitative market analysis.
+</p>
 
----
+<p align="center">
+  <a href="https://www.youtube.com/shorts/fX-UFXQ3YMA">
+    <img src="https://img.shields.io/badge/▶_Watch_Project_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white" />
+  </a>
+  <a href="https://github.com/Sohel808035/quantspherex-market-twin">
+    <img src="https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github" />
+  </a>
+</p>
 
-## 🚀 Why QuantSphereX?
-
-Retail investors consume thousands of headlines every day, but most financial apps only show prices—they don't explain **market impact**.
-
-QuantSphereX solves this by transforming any financial article into structured, real-time market intelligence.
-
-**Scan → Understand → Validate → Compare → Explain**
-
----
-
-## ✨ Core Features
-
-### 📷 AI Market Lens
-
-* Scan newspapers, PDFs, or screenshots using CameraX
-* ML Kit OCR extracts financial text
-* LLM identifies company, event, and sentiment
-
-### 📊 Live Market Dashboard
-
-* Live NIFTY & Sensex
-* Real-time stock prices
-* Dynamic watchlist
-* Market movers
-
-### 🧠 Quant AI Analysis
-
-* Company detection from OCR
-* Event classification
-* Sentiment reasoning
-* Explainable AI verdict
-
-### 🕒 Market Memory
-
-* Matches the scanned event with historical market events
-* Retrieves similar scenarios
-* Prevents LLM hallucination by using verified historical data
-
-### 🛰 Quant Impact Radar
-
-Five-dimensional market visualization:
-
-* Historical Similarity
-* News Sentiment
-* Price Momentum
-* Sector Strength
-* Volume Confidence
-
-### 🟩 Sector HeatMap
-
-* Live sector performance
-* Banking, IT, Auto, FMCG, Pharma, Energy
-* Premium Groww-inspired UI
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white" />
+  <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=flat&logo=jetpackcompose&logoColor=white" />
+  <img src="https://img.shields.io/badge/Android-3DDC84?style=flat&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/AI-LLM_Powered-00A6A6?style=flat" />
+  <img src="https://img.shields.io/badge/Architecture-MVVM-orange?style=flat" />
+</p>
 
 ---
 
-## 🏗 Architecture
+## 🚀 Overview
+
+**QuantSphereX** is an independently developed, AI-powered fintech application designed to solve a real-world problem: understanding the potential market impact of financial news.
+
+Investors encounter thousands of financial headlines, but extracting relevant information, identifying affected companies and understanding historical market context often requires significant manual research.
+
+QuantSphereX addresses this challenge through an integrated AI-driven workflow combining Optical Character Recognition (OCR), Large Language Models (LLMs), financial market data and quantitative analysis.
+
+Users can scan financial articles using their smartphone camera and explore structured insights about companies, events, sentiment, historical market scenarios and potential market impact.
+
+**The objective is to transform unstructured financial information into understandable, explainable market intelligence.**
+
+### Core Workflow
+
+**SCAN → EXTRACT → ANALYZE → VALIDATE → COMPARE → EXPLAIN**
+
+---
+
+## 🎯 The Problem
+
+Financial markets react to numerous events, including:
+
+- Corporate announcements
+- Quarterly earnings
+- Government policies
+- Economic developments
+- Industry-specific news
+- Global financial events
+
+Retail investors consume large amounts of financial news, but understanding how a particular event could influence a company or market sector requires additional research.
+
+Traditional market applications primarily focus on displaying prices, charts and financial metrics.
+
+They often leave investors with an important question:
+
+**How could this particular news event influence the market?**
+
+## 💡 Our Solution
+
+QuantSphereX introduces an AI-driven market intelligence workflow that connects financial news with company information, market data and historical market events.
+
+Instead of simply presenting financial headlines, it attempts to explain the context behind them through a structured and transparent analytical process.
+
+---
+
+## ✨ Key Features
+
+### 📷 1. AI Market Lens
+
+Turn your smartphone camera into a financial news intelligence tool.
+
+- Capture financial newspapers, articles and screenshots.
+- Extract text using Google ML Kit OCR.
+- Identify companies, events and sentiment using an LLM.
+- Convert unstructured text into structured financial information.
+
+### 📊 2. Live Market Dashboard
+
+Monitor market activity through a unified mobile interface.
+
+- NIFTY and Sensex market overview.
+- Stock price information.
+- Dynamic watchlist.
+- Market movers.
+- Financial market summaries.
+
+### 🧠 3. Quant AI Analysis
+
+Analyze the financial context behind extracted news.
+
+- Company and ticker identification.
+- Financial event classification.
+- Sentiment analysis.
+- AI-generated reasoning.
+- Explainable market-impact verdicts.
+
+### 🕒 4. Historical Market Memory
+
+Connect current financial events with historical market scenarios.
+
+- Retrieve similar historical events.
+- Compare event characteristics.
+- Examine historical market reactions.
+- Provide historical context for AI-generated analysis.
+
+Historical similarity is used as supporting evidence, not as a guarantee of future market behavior.
+
+### 🛰 5. Quant Impact Radar
+
+A five-dimensional visualization designed to communicate different aspects of potential market impact.
+
+| Dimension | Purpose |
+|---|---|
+| Historical Similarity | Similarity to previous market events |
+| News Sentiment | Positive, negative or neutral news context |
+| Price Momentum | Recent price movement and momentum |
+| Sector Strength | Relative sector performance |
+| Volume Confidence | Trading-volume confirmation |
+
+The radar combines these dimensions into an interpretable market-analysis interface.
+
+### 🟩 6. Sector HeatMap
+
+Explore sector-level market performance.
+
+- Banking
+- Information Technology
+- Automobile
+- FMCG
+- Pharmaceuticals
+- Energy
+
+Designed to provide a quick overview of sector-level market movements.
+
+### ⭐ 7. AI Picks
+
+Explore AI-generated stock insights through a dedicated interface.
+
+---
+
+## 🏗 System Architecture
+
+QuantSphereX follows a modular Android architecture that connects camera-based text extraction, AI processing, financial data retrieval and quantitative analysis.
 
 ```text
-             CameraX
-                 │
-            ML Kit OCR
-                 │
-        LLM Entity Extraction
-                 │
-      Company + Event + Sentiment
-                 │
-      Yahoo Finance Validation
-                 │
-        Live Market Data
-                 │
-      Historical Market Memory
-                 │
-      Quant Impact Engine
-                 │
-        LLM Explanation
-                 │
-          Digital Twin
+                 USER INPUT
+                     │
+             CameraX / Image
+                     │
+                ML Kit OCR
+                     │
+             Extracted Text
+                     │
+          LLM Entity Extraction
+                     │
+        Company + Event + Sentiment
+                     │
+          Financial Data Validation
+                     │
+            Yahoo Finance API
+                     │
+              Market Data
+                     │
+          Historical Market Memory
+                     │
+           Quant Impact Engine
+                     │
+             LLM Explanation
+                     │
+                Digital Twin
+                     │
+           Explainable Insights
 ```
 
----
+### Architecture Principles
 
-## 🧩 Tech Stack
-
-| Layer                | Technology           |
-| -------------------- | -------------------- |
-| Language             | Kotlin               |
-| UI                   | Jetpack Compose      |
-| Architecture         | MVVM                 |
-| Dependency Injection | Hilt                 |
-| OCR                  | Google ML Kit        |
-| AI                   | Groq (Llama 3.3 70B) |
-| Market Data          | Yahoo Finance API    |
-| Networking           | Retrofit             |
-| Async                | Kotlin Coroutines    |
-| State                | StateFlow            |
+- Separation of UI and business logic.
+- MVVM-based application structure.
+- Asynchronous data processing.
+- Dependency injection.
+- Structured API communication.
+- State-driven UI updates.
 
 ---
 
-## 🎯 AI Pipeline
+## 🤖 AI Processing Pipeline
 
-1. User scans a financial article.
-2. OCR extracts raw text.
-3. LLM identifies the company and event.
-4. Yahoo Finance validates the trading symbol.
-5. Live market data is fetched.
-6. Historical events are retrieved from Market Memory.
-7. Quant Impact Engine computes the score.
-8. LLM explains the reasoning.
-9. Digital Twin visualizes the opportunity.
+The application follows a multi-stage processing workflow.
 
----
+| Stage | Processing | Output |
+|---|---|---|
+| 01 | Camera Capture | Financial article image |
+| 02 | ML Kit OCR | Extracted text |
+| 03 | LLM Extraction | Company, event and sentiment |
+| 04 | Market Validation | Company/ticker mapping |
+| 05 | Market Data Retrieval | Available financial metrics |
+| 06 | Historical Retrieval | Comparable historical events |
+| 07 | Quantitative Analysis | Impact dimensions and scores |
+| 08 | LLM Explanation | Human-readable reasoning |
+| 09 | Digital Twin | Visual market intelligence |
 
-## 📱 Screens
-
-* 🏠 Home Dashboard
-* 📷 AI Market Lens
-* 📊 Quant Analysis
-* 🧠 Market Memory
-* 🛰 Quant Impact Radar
-* 🟩 Sector HeatMap
-* ⭐ AI Picks
+The AI layer handles unstructured information, while financial data and historical evidence provide additional context for the analysis.
 
 ---
 
-## 💡 What Makes It Different?
+## 🛠 Technology Stack
 
-Unlike traditional stock apps, QuantSphereX does **not** rely solely on prices.
-
-It combines:
-
-* Visual AI (OCR)
-* Large Language Models
-* Live Financial Data
-* Historical Market Memory
-* Explainable Quantitative Analysis
-
-to produce a transparent market-impact simulation.
-
----
-
-## 🔒 Reliability
-
-* Live Yahoo Finance validation
-* No hardcoded financial metrics
-* Verified historical events only
-* Explainable AI reasoning
-* Graceful handling of unavailable data (`N/A`)
+| Category | Technology |
+|---|---|
+| Programming Language | Kotlin |
+| UI Framework | Jetpack Compose |
+| Architecture | MVVM |
+| Dependency Injection | Hilt |
+| Text Recognition | Google ML Kit |
+| LLM Integration | Groq API – Llama 3.3 70B |
+| Financial Data | Yahoo Finance |
+| Networking | Retrofit |
+| Asynchronous Processing | Kotlin Coroutines |
+| State Management | StateFlow |
+| Platform | Android |
 
 ---
 
-## 🛣 Future Roadmap
+## 📱 Application Screens
 
-* Portfolio Intelligence
-* AI Best Pick Engine
-* Smart Stock Search
-* Personalized Market Alerts
-* On-device LLM support
+QuantSphereX includes the following major interfaces:
+
+| Screen | Description |
+|---|---|
+| Home Dashboard | Market overview and navigation |
+| AI Market Lens | Camera-based financial news scanning |
+| Quant Analysis | AI-powered financial event analysis |
+| Market Memory | Historical event comparisons |
+| Quant Impact Radar | Five-dimensional impact visualization |
+| Sector HeatMap | Sector-level market performance |
+| AI Picks | AI-generated stock insights |
+
+### Application Preview
+
+<!-- Add your actual application screenshots here -->
+
+<p align="center">
+  <img src="screenshots/home.png" width="240" alt="Home Dashboard"/>
+  <img src="screenshots/market-lens.png" width="240" alt="AI Market Lens"/>
+  <img src="screenshots/quant-analysis.png" width="240" alt="Quant Analysis"/>
+</p>
+
+<p align="center">
+  <i>Replace these image paths with your actual application screenshots.</i>
+</p>
 
 ---
 
-## 👨‍💻 Built For
+## 🔍 What Makes QuantSphereX Different?
 
-**iQOO Hackathon 2026**
+Traditional financial applications primarily organize information around prices, charts and company fundamentals.
 
-> *A phone-first AI product that transforms financial news into actionable market intelligence.*
+QuantSphereX explores a different approach by connecting financial news with market intelligence.
+
+| Capability | QuantSphereX Approach |
+|---|---|
+| News Understanding | OCR + LLM |
+| Company Identification | AI-based entity extraction and validation |
+| Market Context | Financial market data |
+| Historical Context | Similar-event retrieval |
+| Impact Analysis | Multi-dimensional quantitative analysis |
+| Explanation | LLM-generated reasoning |
+
+The goal is to make financial information easier to understand through a connected analytical workflow.
 
 ---
 
-### ⭐ If you like this project, consider giving it a star on GitHub!
+## 🔒 Reliability & Data Handling
+
+QuantSphereX is designed with an emphasis on transparent data handling.
+
+- Validate extracted company information before analysis.
+- Use available financial data instead of inventing missing metrics.
+- Represent unavailable information as `N/A`.
+- Distinguish historical observations from AI-generated interpretations.
+- Handle unavailable data sources gracefully.
+- Treat historical similarity as context rather than predictive certainty.
+
+**Disclaimer:** QuantSphereX is an experimental financial intelligence application. Its outputs are informational and should not be considered investment advice or guaranteed stock-price predictions.
+
+---
+
+## 🚧 Future Roadmap
+
+Planned areas of development include:
+
+- [ ] Portfolio Intelligence
+- [ ] Enhanced AI Stock Discovery
+- [ ] Smart Stock Search
+- [ ] Personalized Market Alerts
+- [ ] On-device LLM Integration
+- [ ] Improved Historical Event Retrieval
+- [ ] Quantitative Backtesting and Validation
+- [ ] Expanded Market Coverage
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Android Studio
+- Android SDK
+- JDK compatible with the project Gradle configuration
+- Android device or emulator
+- Required API credentials
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Sohel808035/quantspherex-market-twin.git
+
+# Navigate to the project
+cd quantspherex-market-twin
+```
+
+Open the project in Android Studio, allow Gradle synchronization to finish, configure the required API credentials and run the application on a compatible Android device or emulator.
+
+### API Configuration
+
+Configure the required API credentials using a secure local configuration mechanism.
+
+Do not commit API keys, passwords or private credentials to GitHub.
+
+Refer to the project's actual configuration files and implementation for the required variable names.
+
+---
+
+## 👨‍💻 Project Information
+
+| Detail | Information |
+|---|---|
+| Project | QuantSphereX |
+| Category | Artificial Intelligence / FinTech |
+| Platform | Android |
+| Development Approach | Independent Project |
+| Developer | Sohel Tamboli |
+| Focus | AI-powered Financial Market Intelligence |
+
+---
+
+## 🌟 Support the Project
+
+If you find QuantSphereX interesting:
+
+- ⭐ Star the repository.
+- 🍴 Explore the source code.
+- 💡 Share technical feedback.
+- 🤝 Contribute ideas for future improvements.
+
+<p align="center">
+  <strong>QuantSphereX — See the market beyond the numbers.</strong>
+</p>
