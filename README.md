@@ -8,14 +8,16 @@
   Bridging financial news, artificial intelligence and quantitative market analysis.
 </p>
 
+
 <p align="center">
   <a href="https://www.youtube.com/shorts/fX-UFXQ3YMA">
-    <img src="https://img.shields.io/badge/▶_Watch_Project_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white" />
+    <img src="https://img.shields.io/badge/Watch%20Demo-YouTube-red?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch Demo"/>
   </a>
   <a href="https://github.com/Sohel808035/quantspherex-market-twin">
-    <img src="https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github" />
+    <img src="https://img.shields.io/badge/View%20Source-GitHub-black?style=for-the-badge&logo=github" alt="GitHub Repository"/>
   </a>
 </p>
+
 
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white" />
