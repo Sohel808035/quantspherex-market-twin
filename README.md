@@ -337,37 +337,7 @@ Planned areas of development include:
 
 ---
 
-## ⚙️ Getting Started
 
-### Prerequisites
-
-- Android Studio
-- Android SDK
-- JDK compatible with the project Gradle configuration
-- Android device or emulator
-- Required API credentials
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/Sohel808035/quantspherex-market-twin.git
-
-# Navigate to the project
-cd quantspherex-market-twin
-```
-
-Open the project in Android Studio, allow Gradle synchronization to finish, configure the required API credentials and run the application on a compatible Android device or emulator.
-
-### API Configuration
-
-Configure the required API credentials using a secure local configuration mechanism.
-
-Do not commit API keys, passwords or private credentials to GitHub.
-
-Refer to the project's actual configuration files and implementation for the required variable names.
-
----
 
 ## 👨‍💻 Project Information
 
