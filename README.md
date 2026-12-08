@@ -250,15 +250,41 @@ QuantSphereX includes the following major interfaces:
 
 <!-- Add your actual application screenshots here -->
 
+
+## 📱 Application Screenshots
+
+Explore the QuantSphereX mobile application and its core features.
+
+### 🏠 Home Dashboard
 <p align="center">
-  <img src="screenshots/home.png" width="240" alt="Home Dashboard"/>
-  <img src="screenshots/market-lens.png" width="240" alt="AI Market Lens"/>
-  <img src="screenshots/quant-analysis.png" width="240" alt="Quant Analysis"/>
+  <img src="screenshots/home-dashboard.webp" width="280" alt="QuantSphereX Home Dashboard"/>
 </p>
 
+### 📷 AI Market Lens
 <p align="center">
-  <i>Replace these image paths with your actual application screenshots.</i>
+  <img src="screenshots/ai-market-lens.webp" width="280" alt="AI Market Lens"/>
 </p>
+
+### 🧠 Quant Intelligence Hub
+<p align="center">
+  <img src="screenshots/quant-intelligence.webp" width="280" alt="Quant Intelligence Hub"/>
+</p>
+
+### ⭐ AI Opportunities
+<p align="center">
+  <img src="screenshots/ai-opportunities.webp" width="280" alt="AI Opportunities"/>
+</p>
+
+### 🟩 Sector HeatMap
+<p align="center">
+  <img src="screenshots/sector-heatmap.webp" width="280" alt="Sector HeatMap"/>
+</p>
+
+### 📰 Live Market News
+<p align="center">
+  <img src="screenshots/live-market-news.webp" width="280" alt="Live Market News"/>
+</p>
+
 
 ---
 
