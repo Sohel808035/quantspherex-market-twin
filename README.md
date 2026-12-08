@@ -246,9 +246,7 @@ QuantSphereX includes the following major interfaces:
 | Sector HeatMap | Sector-level market performance |
 | AI Picks | AI-generated stock insights |
 
-### Application Preview
 
-<!-- Add your actual application screenshots here -->
 
 
 ## 📱 Application Screenshots
